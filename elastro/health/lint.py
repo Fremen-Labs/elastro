@@ -261,6 +261,9 @@ def _lint_shards(shard_data: dict) -> List[Finding]:
     analysis = shard_data.get("analysis") or {}
     if not analysis:
         return findings
+    from elastro.health.rules.oversharding import analysis_without_system_overshards
+
+    analysis = analysis_without_system_overshards(analysis)
 
     oversharded = int(analysis.get("oversharded_count", 0))
     undersharded = int(analysis.get("undersharded_count", 0))
