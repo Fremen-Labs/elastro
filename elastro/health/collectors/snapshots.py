@@ -13,6 +13,21 @@ from elastro.health.models import Finding, FindingStatus, Severity
 logger = get_logger(__name__)
 
 
+def _verify_severity(exc: Exception) -> tuple[Severity, int]:
+    """Leftover/unreachable fs repos fail verify with 500 transport errors."""
+    text = str(exc).lower()
+    if any(
+        token in text
+        for token in (
+            "repository_verification_exception",
+            "remotetransportexception",
+            "apierror(500",
+        )
+    ):
+        return Severity.MEDIUM, 2
+    return Severity.HIGH, 5
+
+
 class SnapshotsCollector:
     """List snapshot repositories and verify accessibility."""
 
@@ -46,14 +61,15 @@ class SnapshotsCollector:
                         exc,
                     )
                     verified[repo_name] = {"status": "error", "error": str(exc)}
+                    severity, impact = _verify_severity(exc)
                     findings.append(
                         Finding(
                             id=f"snapshots.verify.{repo_name}",
                             category="snapshots",
                             title=f"Snapshot repository verification failed: {repo_name}",
                             status=FindingStatus.WARN,
-                            severity=Severity.HIGH,
-                            score_impact=5,
+                            severity=severity,
+                            score_impact=impact,
                             summary=str(exc),
                             affected_resources=[repo_name],
                             source="collector",

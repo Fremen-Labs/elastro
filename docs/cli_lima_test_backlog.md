@@ -210,6 +210,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | LOG-1 | P2 | Health collector INFO floods stderr on every assess/score. CLI default WARNING; `-v` is INFO. | Done |
 | BLK-1 | P2 | Index-level WARN HIGH on rolled-over `.ds-*` write-only blocks. Skip expected ILM write blocks. | Done |
 | SHARD-1 | P2 | Overshard WARN on Elasticsearch system indices (`.async-search`, `.apm-*`). Skip names starting with `.`. | Done |
+| SNAP-1 | P2 | Snapshot verify 500/transport on leftover fs repos was HIGH. Demote to MEDIUM. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
 
 ---
