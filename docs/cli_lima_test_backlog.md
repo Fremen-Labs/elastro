@@ -24,7 +24,7 @@ Evidence: `/tmp/elastro-lima-matrix/results.jsonl`.
 
 ### Cluster / expected (not code bugs)
 
-- `health assess` score **59–64 warn**, 5–6 findings: `snapshots.verify.pre-upgrade-fs` (repo verify 500), `security.tls.plain_http` (HTTP port-forward), `cluster.block.indices` (10 APM/deprecation backing indices), `shards.oversharded`, `nodes.hotspot.heap_used_percent`. `--fail-on warn` exits 2; default `--fail-on fail` exits 0.
+- `health assess` score **59–64 warn**, 5–6 findings: `snapshots.verify.pre-upgrade-fs` (repo verify 500), `security.tls.plain_http` (HTTP port-forward), `cluster.block.indices` (10 APM/deprecation backing indices), `shards.oversharded`, `nodes.hotspot.heap_used_percent`. `--fail-on warn` exits 2; default `--fail-on fail` exits 0. HEAP-1: Lima heap 64 vs 15 is spread without pressure; require hottest ≥ `jvm_heap_warn_pct` (75).
 - `coverage check --all` / `coverage report` exit 2 AND-gate (metricbeat / logs-filebeat* / metrics-metricbeat* absent). `--skip-absent` exits 0.
 - `coverage check --service elasticsearch` exit 2, 0 docs (`service.name`).
 - Confirm gates: `templates apply` without `--yes`, `cluster settings --enable-routing` without `--yes`.
@@ -213,6 +213,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | SHARD-1 | P2 | Overshard WARN on Elasticsearch system indices (`.async-search`, `.apm-*`). Skip names starting with `.`. | Done |
 | SNAP-1 | P2 | Snapshot verify 500/transport on leftover fs repos was HIGH. Demote to MEDIUM. | Done |
 | TLS-1 | P2 | `security.tls.plain_http` HIGH on `http://127.0.0.1` Lima port-forward. Skip loopback HTTP. | Done |
+| HEAP-1 | P2 | Heap hotspot WARN when spread ≥30 even if hottest node is below `jvm_heap_warn_pct` (Lima 64 vs 15). Require hottest ≥75%. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
 
 ---
