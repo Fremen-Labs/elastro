@@ -75,10 +75,7 @@ def hotspot_variance(
 
         hottest = max(samples, key=lambda item: item[1])
         coldest = min(samples, key=lambda item: item[1])
-        if (
-            metric_name == "heap_used_percent"
-            and hottest[1] < DEFAULT_HEAP_THRESHOLD
-        ):
+        if metric_name == "heap_used_percent" and hottest[1] < DEFAULT_HEAP_THRESHOLD:
             logger.debug(
                 "Skipping heap hotspot spread=%s max=%s min_hot=%s",
                 spread,
