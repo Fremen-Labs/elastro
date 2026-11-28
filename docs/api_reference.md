@@ -1,6 +1,6 @@
 # API Reference
 
-This document provides detailed documentation for Elastro's core components and their methods (1.14.0).
+This document provides detailed documentation for Elastro's core components and their methods (1.14.2).
 
 ## Table of Contents
 

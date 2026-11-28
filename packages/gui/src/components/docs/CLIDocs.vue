@@ -97,7 +97,7 @@ const scrollToSection = (id: string) => {
       <div class="hero-section">
         <div class="badge">
           <Terminal class="icon-badge text-accent" />
-          <span>CLI Reference · 1.14.0</span>
+          <span>CLI Reference · 1.14.2</span>
         </div>
         <h1 class="page-title">
           Elastro <span class="gradient-text">CLI</span>
