@@ -185,7 +185,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | LIMA-1 | P0 | Kube API up. Keep a documented port-forward. | Done |
 | LIMA-2 | P1 | Document `port-forward` + Lima secret vs laptop `config.yaml`. | Done (`docs/coverage.md`, `docs/cli_usage.md`) |
 | REL-1 | P0 | Publish 1.14.0 to PyPI. | Done (`elastro-client` 1.14.0) |
-| REL-2 | P0 | Publish 1.14.2 to PyPI (loopback TLS skip from #144). | In progress |
+| REL-2 | P0 | Publish 1.14.2 to PyPI (loopback TLS skip from #144). | Done (`elastro-client` 1.14.2) |
 | CLI-1 | P1 | Connect only in `require_client()`. | Done |
 | CLI-2 | P1 | Skip ES connect for Fleet, templates list, dry-run apply, config. | Done |
 | CLI-3 | P2 | No ASCII header on `--help` or JSON/YAML. | Done |
