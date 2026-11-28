@@ -295,6 +295,32 @@ def test_doc_delete_requires_yes_non_interactive() -> None:
     cls.return_value.delete.assert_not_called()
 
 
+def test_cli_default_log_level_is_warning(monkeypatch) -> None:
+    import logging
+
+    monkeypatch.delenv("ELASTRO_LOG_LEVEL", raising=False)
+    client = _client()
+    with patch("elastro.cli.commands.health.require_client"):
+        result = CliRunner().invoke(cli, ["health", "rollback", "list"], obj=client)
+    assert result.exit_code == 0, result.output
+    pkg = logging.getLogger("elastro")
+    assert pkg.level == logging.WARNING
+
+
+def test_cli_verbose_sets_info(monkeypatch) -> None:
+    import logging
+
+    monkeypatch.delenv("ELASTRO_LOG_LEVEL", raising=False)
+    client = _client()
+    with patch("elastro.cli.commands.health.require_client"):
+        result = CliRunner().invoke(
+            cli, ["-v", "health", "rollback", "list"], obj=client
+        )
+    assert result.exit_code == 0, result.output
+    pkg = logging.getLogger("elastro")
+    assert pkg.level == logging.INFO
+
+
 def test_doc_delete_yes_executes() -> None:
     client = _client()
     with patch("elastro.cli.commands.document.DocumentManager") as cls:

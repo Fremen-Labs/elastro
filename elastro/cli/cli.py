@@ -4,6 +4,7 @@ Command-line interface main module.
 This module defines the main CLI structure using Click.
 """
 
+import os
 import sys
 
 
@@ -238,6 +239,16 @@ def cli(
     if verbose:
         cfg["cli"]["verbose"] = verbose
 
+    from elastro.core.logger import configure_logging
+
+    env_level = os.getenv("ELASTRO_LOG_LEVEL")
+    if env_level:
+        configure_logging(env_level)
+    elif verbose:
+        configure_logging("INFO")
+    else:
+        configure_logging("WARNING")
+
     # Construct only when the caller did not inject a client (CliRunner obj=).
     # Client-using callbacks call require_client, which connects on first use.
     if ctx.obj is None:
@@ -361,10 +372,7 @@ cli.add_command(coverage_group)
 
 
 def main() -> None:
-    from elastro.core.logger import configure_logging
-
-    configure_logging()
-    """Entry point for CLI."""
+    """Entry point for CLI. Log level is set in ``cli()`` after ``-v`` is parsed."""
     cli()
 
 

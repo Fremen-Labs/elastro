@@ -406,12 +406,19 @@ def delete_document(
     is_flag=True,
     help="Preview bulk deletion without executing (scriptable with -o json)",
 )
+@click.option(
+    "--yes",
+    is_flag=True,
+    default=False,
+    help="Confirm bulk deletion in non-interactive mode",
+)
 @click.pass_obj
 def bulk_delete(
     client: ElasticsearchClient,
     index: str,
     file: Any,
     dry_run: bool,
+    yes: bool,
 ) -> None:
     """
     Bulk delete documents.
@@ -427,8 +434,9 @@ def bulk_delete(
     ```
     """
     require_client()
-    logger.info("doc.bulk-delete index=%s dry_run=%s", index, dry_run)
+    logger.info("doc.bulk-delete index=%s dry_run=%s yes=%s", index, dry_run, yes)
     from elastro.cli.deletion import emit_delete_preview, preview_bulk_document_delete
+    from elastro.cli.errors import stdin_is_tty, usage_error
 
     ids = json.load(file)
 
@@ -441,6 +449,8 @@ def bulk_delete(
     if dry_run:
         emit_delete_preview(preview_bulk_document_delete(client, index, ids))
         return
+    if not yes and not stdin_is_tty():
+        usage_error("--yes is required in non-interactive mode")
 
     document_manager = DocumentManager(client)
 
