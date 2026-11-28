@@ -24,6 +24,29 @@ def _is_block_payload(value: Any) -> bool:
     return isinstance(value, dict) and bool(value)
 
 
+def _block_levels(payload: Dict[str, Any]) -> set[str]:
+    levels: set[str] = set()
+    for data in payload.values():
+        if not isinstance(data, dict):
+            continue
+        for level in data.get("levels") or []:
+            levels.add(str(level).lower())
+        desc = str(data.get("description") or "").lower()
+        if "write" in desc:
+            levels.add("write")
+        if "read" in desc:
+            levels.add("read")
+    return levels
+
+
+def _is_expected_datastream_write_block(name: str, payload: Dict[str, Any]) -> bool:
+    """Rolled-over data-stream backing indices often have write-only blocks."""
+    if not name.startswith(".ds-"):
+        return False
+    levels = _block_levels(payload)
+    return bool(levels) and levels <= {"write"}
+
+
 def cluster_block_findings(ctx: RuleContext) -> List[Finding]:
     """Emit findings for active cluster-level blocks.
 
@@ -55,9 +78,13 @@ def cluster_block_findings(ctx: RuleContext) -> List[Finding]:
 
     index_blocks = blocks.get("indices")
     if isinstance(index_blocks, dict):
-        blocked = [
-            name for name, payload in index_blocks.items() if _is_block_payload(payload)
-        ]
+        blocked = []
+        for name, payload in index_blocks.items():
+            if not _is_block_payload(payload):
+                continue
+            if _is_expected_datastream_write_block(name, payload):
+                continue
+            blocked.append(name)
         if blocked:
             logger.info(
                 "Index-level blocks cluster=%s count=%s",

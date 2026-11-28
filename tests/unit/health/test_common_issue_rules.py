@@ -171,6 +171,26 @@ class TestCommonIssueRules(unittest.TestCase):
         self.assertEqual(findings[0].status, FindingStatus.WARN)
         self.assertEqual(findings[0].affected_resources, ["logs-0001"])
 
+    def test_datastream_write_only_blocks_are_expected(self):
+        ctx = RuleContext(
+            collector_data={
+                "cluster_health": {
+                    "blocks": {
+                        "indices": {
+                            ".ds-metrics-apm.transaction.1m-default-000004": {
+                                "8": {
+                                    "description": "index write (api)",
+                                    "levels": ["write"],
+                                }
+                            }
+                        },
+                        "cluster": {},
+                    }
+                }
+            }
+        )
+        self.assertEqual(cluster_block_findings(ctx), [])
+
 
 if __name__ == "__main__":
     unittest.main()
