@@ -93,12 +93,17 @@ coverage:
   fleet:
     enabled: false
     kibana_url: null
-    api_key: null        # or ELASTIC_COVERAGE_FLEET_API_KEY
+    api_key: null        # never commit a key; use env
 ```
 
-Set `coverage.fleet.enabled: true` before `elastro coverage fleet …`. Env overrides use the existing `ELASTIC_` path, for example `ELASTIC_COVERAGE_FLEET_API_KEY` and `ELASTIC_COVERAGE_FLEET_KIBANA_URL`. The API key is never logged.
+Set `coverage.fleet.enabled: true` before `elastro coverage fleet …`, or enable via env. The API key is never logged.
 
-`elastro coverage check --all` (and the default `elastro coverage report` coverage section) is a **full APM+Beats gate**: every default pattern must pass — APM `traces-apm*`, `metrics-apm*`, `logs-apm*`, classic Beats `filebeat-*` / `metricbeat-*`, and data-stream Beats `logs-filebeat*` / `metrics-metricbeat*`. Use `--pattern` or `--service` when you only instrumented one group.
+- Dedicated: `ELASTRO_FLEET_ENABLED`, `ELASTRO_FLEET_KIBANA_URL`, `ELASTRO_FLEET_API_KEY`
+- Generic loader: `ELASTIC_COVERAGE_FLEET_ENABLED`, `ELASTIC_COVERAGE_FLEET_KIBANA_URL`, `ELASTIC_COVERAGE_FLEET_API_KEY`
+
+JSON/YAML `coverage fleet status` when disabled prints `{enabled: false}` and exits 0.
+
+`elastro coverage check --all` (and the default `elastro coverage report` coverage section) is a **full APM+Beats gate**: every default pattern must pass — APM `traces-apm*`, `metrics-apm*`, `logs-apm*`, classic Beats `filebeat-*` / `metricbeat-*`, and data-stream Beats `logs-filebeat*` / `metrics-metricbeat*`. `--skip-absent` skips patterns with no matching streams. Use `--pattern` or `--service` when you only instrumented one group.
 
 Shipped templates: `apm-traces`, `apm-metrics`, `filebeat-logs` (alias `filebeat`, pattern `logs-filebeat*`), `metricbeat-metrics` (alias `metricbeat`, pattern `metrics-metricbeat*`). They use priority `100` (below typical Fleet/integration templates), omit replica counts, and do **not** match classic `filebeat-*` / `metricbeat-*` daily indices. `apply` is for clusters without Fleet-managed APM/Beats templates; do not apply on top of Elastic Agent integrations. Overrides: `--retention-days`, `--rollover-size`, `--hot-max-age`, `--warm-min-age`, `--policy-name`.
 
