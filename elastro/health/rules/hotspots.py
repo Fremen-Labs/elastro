@@ -8,7 +8,7 @@ from elastro.core.logger import get_logger
 from elastro.health.collectors.disk import disk_used_percent
 from elastro.health.models import Finding, FindingStatus, Severity
 from elastro.health.rules.engine import RuleContext
-from elastro.health.rules.jvm import jvm_heap_used_percent
+from elastro.health.rules.jvm import DEFAULT_HEAP_THRESHOLD, jvm_heap_used_percent
 
 logger = get_logger(__name__)
 
@@ -75,6 +75,17 @@ def hotspot_variance(
 
         hottest = max(samples, key=lambda item: item[1])
         coldest = min(samples, key=lambda item: item[1])
+        if (
+            metric_name == "heap_used_percent"
+            and hottest[1] < DEFAULT_HEAP_THRESHOLD
+        ):
+            logger.debug(
+                "Skipping heap hotspot spread=%s max=%s min_hot=%s",
+                spread,
+                hottest[1],
+                DEFAULT_HEAP_THRESHOLD,
+            )
+            continue
         hotspots.append(
             {
                 "metric": metric_name,

@@ -72,6 +72,40 @@ class TestHotspotsRule(unittest.TestCase):
         self.assertIn("nodes.hotspot.heap_used_percent", ids)
         self.assertGreaterEqual(len(findings), 1)
 
+    def test_skips_heap_spread_when_hottest_below_warn(self):
+        nodes_data = {
+            "nodes": {
+                "n1": {
+                    "name": "warm-node",
+                    "jvm": {"mem": {"heap_used_percent": 64}},
+                    "fs": {
+                        "total": {
+                            "total_in_bytes": 1000,
+                            "available_in_bytes": 980,
+                        }
+                    },
+                    "os": {"cpu": {"percent": 2}},
+                },
+                "n2": {
+                    "name": "cool-node",
+                    "jvm": {"mem": {"heap_used_percent": 15}},
+                    "fs": {
+                        "total": {
+                            "total_in_bytes": 1000,
+                            "available_in_bytes": 988,
+                        }
+                    },
+                    "os": {"cpu": {"percent": 12}},
+                },
+            }
+        }
+        hotspots = hotspot_variance(nodes_data, variance_threshold=30)
+        metrics = {row["metric"] for row in hotspots}
+        self.assertNotIn("heap_used_percent", metrics)
+        ctx = RuleContext(collector_data={"nodes": nodes_data})
+        ids = {finding.id for finding in hotspot_findings(ctx)}
+        self.assertNotIn("nodes.hotspot.heap_used_percent", ids)
+
 
 if __name__ == "__main__":
     unittest.main()
