@@ -211,6 +211,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | BLK-1 | P2 | Index-level WARN HIGH on rolled-over `.ds-*` write-only blocks. Skip expected ILM write blocks. | Done |
 | SHARD-1 | P2 | Overshard WARN on Elasticsearch system indices (`.async-search`, `.apm-*`). Skip names starting with `.`. | Done |
 | SNAP-1 | P2 | Snapshot verify 500/transport on leftover fs repos was HIGH. Demote to MEDIUM. | Done |
+| TLS-1 | P2 | `security.tls.plain_http` HIGH on `http://127.0.0.1` Lima port-forward. Skip loopback HTTP. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
 
 ---
@@ -218,7 +219,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 ## Live retest checklist (when Lima answers)
 
 ```bash
-elastro --version   # 1.14.0
+elastro --version   # 1.14.1
 elastro -o json health status
 elastro -o table health assess
 elastro health assess --feature disk

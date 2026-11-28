@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence
+from urllib.parse import urlparse
 
 from elastro.core.logger import get_logger
 from elastro.health.collectors.base import CollectContext, CollectorResult
@@ -51,11 +52,17 @@ def _resolve_hosts(ctx: CollectContext) -> List[str]:
     return []
 
 
+def _is_loopback_host(host: str) -> bool:
+    parsed = urlparse(host if "://" in host else f"http://{host}")
+    hostname = (parsed.hostname or "").lower()
+    return hostname in {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
+
+
 def _tls_findings(hosts: List[str]) -> List[Finding]:
     findings: List[Finding] = []
     for host in hosts:
         lowered = host.lower()
-        if lowered.startswith("http://"):
+        if lowered.startswith("http://") and not _is_loopback_host(host):
             findings.append(
                 Finding(
                     id="security.tls.plain_http",
