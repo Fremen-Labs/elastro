@@ -286,6 +286,42 @@ def test_utils_templates_list_subcommand_still_works() -> None:
     cls.return_value.list.assert_called_once()
 
 
+def test_doc_delete_requires_yes_non_interactive() -> None:
+    client = _client()
+    with patch("elastro.cli.commands.document.DocumentManager") as cls:
+        result = CliRunner().invoke(cli, ["doc", "delete", "products", "1"], obj=client)
+    assert result.exit_code == 2, result.output
+    assert "--yes is required" in result.output
+    cls.return_value.delete.assert_not_called()
+
+
+def test_doc_delete_yes_executes() -> None:
+    client = _client()
+    with patch("elastro.cli.commands.document.DocumentManager") as cls:
+        cls.return_value.delete.return_value = {"result": "deleted"}
+        result = CliRunner().invoke(
+            cli, ["doc", "delete", "products", "1", "--yes"], obj=client
+        )
+    assert result.exit_code == 0, result.output
+    cls.return_value.delete.assert_called_once()
+
+
+def test_esql_root_json_skips_query_panel() -> None:
+    client = _client()
+    client.get_client.return_value.esql.query.return_value = {
+        "columns": [{"name": "a"}],
+        "values": [[1]],
+    }
+    result = CliRunner().invoke(
+        cli, ["-o", "json", "esql", "query", "FROM logs-* | LIMIT 1"], obj=client
+    )
+    assert result.exit_code == 0, result.output
+    assert "ES|QL Query" not in result.output
+    assert "╭" not in result.output
+    payload = json.loads(result.stdout)
+    assert payload == [{"a": 1}]
+
+
 def test_doc_index_refreshes_by_default() -> None:
     client = _client()
     with patch("elastro.cli.commands.document.DocumentManager") as cls:

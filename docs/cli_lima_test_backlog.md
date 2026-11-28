@@ -2,6 +2,48 @@
 
 | Field | Value |
 |---|---|
+| Date | 2026-11-28 |
+| Elastro | **1.14.0** pipx reinstall from local `main` (`8b44606`, Python 3.13.5) |
+| Target cluster | Lima k3s `elastic-telemetry` ES 8.19.25 (`docker-cluster`, 2 nodes, **green**, 231 shards) |
+| Access | Port-forward `127.0.0.1:9205` → `svc/elasticsearch:9200`; 0600 temp config from `elastic-credentials`. |
+| Result | **95 CLI runs: 83 exit 0, 12 exit 2.** Scratch index `elastro-lima-20261128` created and force-deleted. Scratch datastream and `elastro-scratch-lima-20261128` template/policy cleaned up. Production coverage templates were not applied. |
+
+Evidence: `/tmp/elastro-lima-matrix/results.jsonl`.
+
+---
+
+## Live results (2026-11-28)
+
+### New issues
+
+| ID | Pri | Item |
+|---|---|---|
+| ESQL-1 | P1 | `elastro -o json esql query` ignores root `-o` and prints a Rich query panel + table on stdout. Scripts cannot parse JSON. |
+| ESQL-2 | P2 | `FROM * \| LIMIT 1` table is an unreadable wide empty grid. Cap table width or fall back to JSON. |
+| DOC-1 | P1 | `doc delete` has `--dry-run` but no `--yes`. Non-interactive delete either aborts or (before the fix) ran without a confirm gate. Align with other mutations. |
+
+### Cluster / expected (not code bugs)
+
+- `health assess` score **59–64 warn**, 5–6 findings: `snapshots.verify.pre-upgrade-fs` (repo verify 500), `security.tls.plain_http` (HTTP port-forward), `cluster.block.indices` (10 APM/deprecation backing indices), `shards.oversharded`, `nodes.hotspot.heap_used_percent`. `--fail-on warn` exits 2; default `--fail-on fail` exits 0.
+- `coverage check --all` / `coverage report` exit 2 AND-gate (metricbeat / logs-filebeat* / metrics-metricbeat* absent). `--skip-absent` exits 0.
+- `coverage check --service elasticsearch` exit 2, 0 docs (`service.name`).
+- Confirm gates: `templates apply` without `--yes`, `cluster settings --enable-routing` without `--yes`.
+- TTY wizards: `painless scaffold`, `ml init-job` exit 2.
+- Usage: `snapshot list`, `index find`, `doc search` missing required args exit 2.
+- Fleet JSON `{enabled:false}` exit 0; table exit 2.
+- Scratch template apply `--yes` with `--index-pattern elastro-scratch-lima-*` succeeded; cleaned up.
+- `doc search` after `doc index` returned 1 hit (refresh default works).
+
+### Collector INFO on stderr
+
+Health collectors still log INFO on stderr (not stdout). JSON score is on stdout. Noise, not a parse break.
+
+---
+
+## Historical (2026-11-20)
+
+| Field | Value |
+|---|---|
 | Date | 2026-11-20 |
 | Elastro | **1.14.0** installed from local `main` (`e092360`, pipx + Python 3.13.5) |
 | Previous install | pipx `elastro-client` **1.13.1** |
@@ -162,6 +204,9 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | COV-7 | P1 | `--service` must not treat stream names as coverage. | Done |
 | COV-8 | P1 | `field_presence` scoped to the time window. | Done |
 | TEST-1 | P2 | Gated live CLI smoke (`tests/integration/test_cli_live_smoke.py`). | Done |
+| ESQL-1 | P1 | Root `-o json` ignored by `esql query`; Rich panel on stdout. | Done |
+| ESQL-2 | P2 | Wide `FROM *` table unreadable; fall back to JSON when >16 columns. | Done |
+| DOC-1 | P1 | `doc delete` needs `--yes` in non-interactive mode. | Done |
 
 ---
 

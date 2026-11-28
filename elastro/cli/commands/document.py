@@ -343,12 +343,19 @@ def update_document(
     is_flag=True,
     help="Preview deletion without executing (scriptable with -o json)",
 )
+@click.option(
+    "--yes",
+    is_flag=True,
+    default=False,
+    help="Confirm deletion in non-interactive mode",
+)
 @click.pass_obj
 def delete_document(
     client: ElasticsearchClient,
     index: str,
     id: str,
     dry_run: bool,
+    yes: bool,
 ) -> None:
     """
     Delete a document.
@@ -364,12 +371,15 @@ def delete_document(
     ```
     """
     require_client()
-    logger.info("doc.delete index=%s id=%s dry_run=%s", index, id, dry_run)
+    logger.info("doc.delete index=%s id=%s dry_run=%s yes=%s", index, id, dry_run, yes)
     from elastro.cli.deletion import emit_delete_preview, preview_document_delete
+    from elastro.cli.errors import stdin_is_tty, usage_error
 
     if dry_run:
         emit_delete_preview(preview_document_delete(client, index, id))
         return
+    if not yes and not stdin_is_tty():
+        usage_error("--yes is required in non-interactive mode")
 
     document_manager = DocumentManager(client)
 

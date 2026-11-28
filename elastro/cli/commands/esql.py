@@ -131,6 +131,12 @@ def esql_query(
 
     require_client()
 
+    from elastro.cli.deletion import resolve_output_format
+
+    root_fmt = resolve_output_format()
+    if output_format == "table" and root_fmt in ("json", "yaml"):
+        output_format = "json"
+
     # Append limit override if requested
     if limit is not None:
         # Remove existing LIMIT if present, then append
@@ -139,15 +145,16 @@ def esql_query(
         lines.append(f"LIMIT {limit}")
         query_text = " | ".join(lines)
 
-    # Display the query being executed
-    console.print(
-        Panel(
-            Syntax(query_text, "sql", theme="monokai", word_wrap=True),
-            title="[bold cyan]ES|QL Query[/bold cyan]",
-            border_style="cyan",
-            padding=(0, 1),
+    # Query panel is for interactive table output only.
+    if output_format == "table":
+        console.print(
+            Panel(
+                Syntax(query_text, "sql", theme="monokai", word_wrap=True),
+                title="[bold cyan]ES|QL Query[/bold cyan]",
+                border_style="cyan",
+                padding=(0, 1),
+            )
         )
-    )
 
     try:
         body: Dict[str, Any] = {"query": query_text}
@@ -195,8 +202,19 @@ def esql_query(
     col_names = [c.get("name", f"col_{i}") for i, c in enumerate(columns)]
 
     if not values:
-        console.print("[dim]No results returned.[/dim]")
+        if output_format in ("json", "raw"):
+            click.echo(
+                "[]" if output_format == "json" else json.dumps(result, default=str)
+            )
+        elif output_format == "csv":
+            _render_csv(col_names, [])
+        else:
+            console.print("[dim]No results returned.[/dim]")
         return
+
+    # Wide tables are unreadable (FROM *); fall back to JSON.
+    if output_format == "table" and len(col_names) > 16:
+        output_format = "json"
 
     # Format output
     if output_format == "table":
@@ -206,12 +224,12 @@ def esql_query(
     elif output_format == "csv":
         _render_csv(col_names, values)
     elif output_format == "raw":
-        console.print_json(json.dumps(result, default=str))
+        click.echo(json.dumps(result, default=str))
 
-    # Summary
-    console.print(
-        f"\n[dim]{len(values)} row(s) returned, {len(col_names)} column(s)[/dim]"
-    )
+    if output_format == "table":
+        console.print(
+            f"\n[dim]{len(values)} row(s) returned, {len(col_names)} column(s)[/dim]"
+        )
 
     # Save to file
     if save:
@@ -369,9 +387,9 @@ def _render_table(console: Console, columns: list, values: list) -> None:
 
 
 def _render_json(console: Console, columns: list, values: list) -> None:
-    """Render results as JSON array of objects."""
+    """Render results as JSON array of objects on stdout."""
     rows = [dict(zip(columns, row)) for row in values]
-    console.print_json(json.dumps(rows, default=str, indent=2))
+    click.echo(json.dumps(rows, default=str))
 
 
 def _render_csv(columns: list, values: list) -> None:
