@@ -23,11 +23,30 @@ from elastro.health.shards import (
 logger = get_logger(__name__)
 
 
+def analysis_without_system_overshards(analysis: dict) -> dict:
+    """Drop overshard rows for Elasticsearch-managed indices (names starting with '.')."""
+    rows = analysis.get("oversharded")
+    if not isinstance(rows, list) or not rows:
+        return analysis
+    user_rows = [
+        row
+        for row in rows
+        if isinstance(row, dict) and not str(row.get("index") or "").startswith(".")
+    ]
+    if len(user_rows) == len(rows):
+        return analysis
+    filtered = dict(analysis)
+    filtered["oversharded"] = user_rows
+    filtered["oversharded_count"] = len(user_rows)
+    return filtered
+
+
 def oversharding_findings(ctx: RuleContext) -> List[Finding]:
     """Emit findings when shard sizes fall outside recommended bounds."""
     analysis = (ctx.collector_data.get("shards") or {}).get("analysis") or {}
     if not analysis:
         return []
+    analysis = analysis_without_system_overshards(analysis)
 
     findings: List[Finding] = []
     oversharded = int(analysis.get("oversharded_count", 0))
