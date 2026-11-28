@@ -208,6 +208,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | ESQL-2 | P2 | Wide `FROM *` table unreadable; fall back to JSON when >16 columns. | Done |
 | DOC-1 | P1 | `doc delete` needs `--yes` in non-interactive mode. | Done |
 | LOG-1 | P2 | Health collector INFO floods stderr on every assess/score. CLI default WARNING; `-v` is INFO. | Done |
+| BLK-1 | P2 | Index-level WARN HIGH on rolled-over `.ds-*` write-only blocks. Skip expected ILM write blocks. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
 
 ---
