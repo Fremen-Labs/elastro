@@ -27,6 +27,22 @@ class TestSnapshotsCollector(unittest.TestCase):
         self.assertEqual(result.data["count"], 1)
         self.assertEqual(len(result.data["findings"]), 1)
         self.assertEqual(result.data["findings"][0].category, "snapshots")
+        self.assertEqual(result.data["findings"][0].severity.value, "high")
+
+    @patch("elastro.health.collectors.snapshots.SnapshotManager")
+    def test_verify_500_transport_is_medium(self, mock_manager_cls):
+        mock_manager_cls.return_value.list_repositories.return_value = {
+            "pre-upgrade-fs": {"type": "fs"}
+        }
+        mock_client = Mock(spec=ElasticsearchClient)
+        mock_client.client.snapshot.verify_repository.side_effect = Exception(
+            "ApiError(500, 'repository_verification_exception', "
+            "RemoteTransportException: elasticsearch-0"
+        )
+        result = SnapshotsCollector().collect(CollectContext(client=mock_client))
+        finding = result.data["findings"][0]
+        self.assertEqual(finding.severity.value, "medium")
+        self.assertEqual(finding.score_impact, 2)
 
     @patch("elastro.health.collectors.snapshots.SnapshotManager")
     def test_list_error(self, mock_manager_cls):
