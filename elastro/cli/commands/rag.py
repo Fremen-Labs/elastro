@@ -9,9 +9,6 @@ from rich.console import Console
 
 from elastro.cli.context import require_client
 from elastro.core.client import ElasticsearchClient
-from elastro.core.rag.ingestor import GraphRAGManager
-
-from elastro.core.client import ElasticsearchClient
 from elastro.core.logger import get_logger
 from elastro.core.rag.ingestor import GraphRAGManager
 
