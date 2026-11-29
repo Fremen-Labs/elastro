@@ -7,6 +7,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from elastro.cli.context import require_client
+from elastro.cli.errors import exit_from_exception
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.logger import get_logger
@@ -324,9 +325,8 @@ def restore_snapshot(
         # 1. Select Repository
         try:
             repos_dict = manager.list_repositories()
-        except Exception:
-            error_console.print("[red]Failed to list repositories.[/]")
-            return
+        except Exception as exc:
+            exit_from_exception(exc, logger=logger, action="list repositories")
 
         repo_names = list(repos_dict.keys())
         if not repo_names:
@@ -347,9 +347,8 @@ def restore_snapshot(
             console.print(f"\nFetching snapshots from [bold]{repository}[/]...")
             try:
                 snaps = manager.list_snapshots(repository)
-            except Exception:
-                error_console.print("[red]Failed to list snapshots.[/]")
-                return
+            except Exception as exc:
+                exit_from_exception(exc, logger=logger, action="list snapshots")
 
             if not snaps:
                 console.print("[yellow]No snapshots found in repository.[/]")
