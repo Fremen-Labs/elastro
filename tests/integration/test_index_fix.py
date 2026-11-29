@@ -13,6 +13,11 @@ def runner() -> CliRunner:
     return CliRunner()
 
 
+@pytest.fixture(autouse=True)
+def tty(monkeypatch) -> None:
+    monkeypatch.setattr("elastro.cli.commands.index.stdin_is_tty", lambda: True)
+
+
 @pytest.mark.integration
 class TestIndexFixCLI:
     @patch("elastro.cli.cli.ElasticsearchClient.connect")

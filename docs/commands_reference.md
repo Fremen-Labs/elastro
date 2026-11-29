@@ -33,7 +33,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`get`** / **`exists`**: Query the exact structure, mappings, and existence of a target index.
 - **`update`**: Inject dynamic settings updates into live indices.
 - **`close`** / **`open`**: Freeze indices to save cluster memory footprint, and thaw them later for searching.
-- **`fix`**: Deprecated diagnostic wizard; delegates to `elastro health fix`.
+- **`fix`**: Deprecated TTY diagnostic wizard; delegates to `elastro health fix`. Off TTY prefer `health fix --yes`.
 
 ---
 
