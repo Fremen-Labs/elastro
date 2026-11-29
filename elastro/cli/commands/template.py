@@ -8,7 +8,7 @@ from rich.prompt import Confirm, IntPrompt, Prompt
 
 from elastro.cli.completion import complete_templates
 from elastro.cli.context import require_client
-from elastro.cli.errors import confirm_or_exit
+from elastro.cli.errors import confirm_or_exit, stdin_is_tty, usage_error
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.logger import get_logger
@@ -222,6 +222,8 @@ def wizard(client: ElasticsearchClient) -> None:
     elastro template wizard
     ```
     """
+    if not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     require_client()
     logger.info("template.wizard")
     manager = TemplateManager(client)

@@ -230,6 +230,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | DEL-1 | P2 | `index/datastream/template/ilm/utils` deletes used `click.confirm` without `--yes`, so off-TTY callers could not confirm. Add `--yes` (keep `--force`); use `confirm_or_exit`. | Done |
 | INGEST-1 | P2 | `ingest pipeline delete` had `--yes` but used Rich `Confirm.ask` with no TTY check, so off-TTY callers without `--yes` did not exit 2. Use `confirm_or_exit`. | Done |
 | DOC-7 | P2 | `docs/cli_usage.md` advertised `doc delete` / `doc bulk-delete` without `--yes`. `commands_reference.md` omitted `--yes` on index/datastream/template/ilm/utils deletes. | Done |
+| WIZ-1 | P2 | Remaining TTY wizards (`index wizard`, `template wizard`, `ilm create` without `--file`, `config init`, `ingest pipeline wizard`) lacked a shared exit-2 TTY gate. `ingest pipeline wizard` already checked TTY but exited 1. | Done |
 
 ---
 

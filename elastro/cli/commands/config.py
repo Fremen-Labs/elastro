@@ -10,6 +10,7 @@ from typing import Any, Dict
 import rich_click as click
 import yaml
 
+from elastro.cli.errors import stdin_is_tty, usage_error
 from elastro.config import default_config, get_config, save_config
 from elastro.core.logger import get_logger
 
@@ -158,6 +159,8 @@ def init_config(force: bool, profile: str) -> None:
     elastro config init
     ```
     """
+    if not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     logger.info("config.init force=%s profile=%s", force, profile)
     config_dir = os.path.dirname(CONFIG_PATH)
 
