@@ -27,6 +27,9 @@ class TestShardsCollector(unittest.TestCase):
         analysis = result.data["analysis"]
         self.assertEqual(analysis["total_shards"], 6)
         self.assertEqual(analysis["oversharded_count"], 4)
+        self.mock_es.cat.shards.assert_called_once()
+        headers = self.mock_es.cat.shards.call_args.kwargs["h"]
+        self.assertIn("docs", headers)
 
     @patch("elastro.health.collectors.shards.IndexManager")
     def test_explain_allocation_for_index(self, mock_index_manager_cls):
