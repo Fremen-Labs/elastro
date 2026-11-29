@@ -18,7 +18,7 @@ from elastro.health.shards import (
 
 logger = get_logger(__name__)
 
-_CAT_HEADERS = "index,shard,prirep,state,store,node"
+_CAT_HEADERS = "index,shard,prirep,state,store,docs,node"
 
 
 class ShardsCollector:
@@ -123,6 +123,7 @@ def _analysis_to_dict(analysis: ShardAnalysis) -> Dict[str, Any]:
                 "shard": item.shard,
                 "prirep": item.prirep,
                 "store_bytes": item.store_bytes,
+                "docs": item.docs,
                 "node": item.node,
             }
             for item in analysis.oversharded[:50]

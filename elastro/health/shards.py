@@ -31,6 +31,7 @@ class ShardSizeRecord:
     state: str
     store_bytes: int
     node: str = ""
+    docs: Optional[int] = None
 
 
 @dataclass
@@ -47,6 +48,19 @@ class ShardAnalysis:
     undersharded: List[ShardSizeRecord] = field(default_factory=list)
     overshard_threshold_bytes: int = 0
     undershard_threshold_bytes: int = 0
+
+
+def _parse_docs(value: Any) -> Optional[int]:
+    """Parse cat.shards docs counts; None when the column is absent."""
+    if value is None:
+        return None
+    text = str(value).strip().lower()
+    if not text or text in {"n/a", "null", "-"}:
+        return None
+    try:
+        return int(float(text))
+    except ValueError:
+        return None
 
 
 def parse_store_size(value: Any) -> Optional[int]:
@@ -104,6 +118,7 @@ def normalize_shard_rows(rows: List[Dict[str, Any]]) -> List[ShardSizeRecord]:
                 state=str(row.get("state", "")).upper(),
                 store_bytes=store_bytes or 0,
                 node=str(row.get("node", "")),
+                docs=_parse_docs(row.get("docs")),
             )
         )
     return records
@@ -132,6 +147,10 @@ def analyze_shards(
         if record.store_bytes <= 0:
             continue
         measured.append(record)
+        # Empty indices (0 docs) are unused write indices or leftovers, not
+        # oversharded data. Missing docs keeps historical size-only behavior.
+        if record.docs == 0:
+            continue
         if record.store_bytes < overshard_bytes:
             oversharded.append(record)
         elif record.store_bytes > undershard_bytes:

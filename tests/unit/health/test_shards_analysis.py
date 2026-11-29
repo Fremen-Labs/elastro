@@ -31,6 +31,31 @@ class TestShardAnalysis(unittest.TestCase):
         self.assertEqual(analysis.undersharded_count, 1)
         self.assertGreater(analysis.avg_bytes, 0)
 
+    def test_analyze_skips_zero_doc_empty_indices(self):
+        rows = [
+            {
+                "index": "gold-flight-ts-000014",
+                "shard": "0",
+                "prirep": "p",
+                "state": "STARTED",
+                "store": "249b",
+                "docs": "0",
+                "node": "node-1",
+            },
+            {
+                "index": "gold-features-000010",
+                "shard": "0",
+                "prirep": "p",
+                "state": "STARTED",
+                "store": "238kb",
+                "docs": "64",
+                "node": "node-1",
+            },
+        ]
+        analysis = analyze_shards(rows)
+        self.assertEqual(analysis.oversharded_count, 1)
+        self.assertEqual(analysis.oversharded[0].index, "gold-features-000010")
+
     def test_analyze_summary_shape(self):
         analysis = analyze_shards(self.rows)
         summary = (

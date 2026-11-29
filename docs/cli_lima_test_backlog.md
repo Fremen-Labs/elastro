@@ -213,6 +213,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | BLK-1 | P2 | Index-level WARN HIGH on rolled-over `.ds-*` write-only blocks. Skip expected ILM write blocks. | Done |
 | SHARD-1 | P2 | Overshard WARN on Elasticsearch system indices (`.async-search`, `.apm-*`). Skip names starting with `.`. | Done |
 | SHARD-2 | P2 | Overshard WARN on Elastro-managed `elastro-health-*` indices (audit/history). Skip those prefixes; keep user indices like `gold-*`. | Done |
+| SHARD-3 | P2 | Overshard WARN on empty 0-doc write indices (`gold-flight-ts-000014`, `gold-device-latest`, 249b). Skip `docs=0`; keep small indices that have documents. | Done |
 | SNAP-1 | P2 | Snapshot verify 500/transport on leftover fs repos was HIGH. Demote to MEDIUM. | Done |
 | TLS-1 | P2 | `security.tls.plain_http` HIGH on `http://127.0.0.1` Lima port-forward. Skip loopback HTTP. | Done |
 | HEAP-1 | P2 | Heap hotspot WARN when spread ≥30 even if hottest node is below `jvm_heap_warn_pct` (Lima 64 vs 15). Require hottest ≥75%. | Done |
