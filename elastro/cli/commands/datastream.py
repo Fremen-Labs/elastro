@@ -9,6 +9,7 @@ import rich_click as click
 
 from elastro.cli.completion import complete_datastreams
 from elastro.cli.context import require_client
+from elastro.cli.errors import confirm_or_exit
 from elastro.core.client import ElasticsearchClient
 from elastro.core.datastream import DatastreamManager
 from elastro.core.errors import OperationError
@@ -118,6 +119,7 @@ def get_datastream(client: ElasticsearchClient, name: str) -> None:
 @click.command("delete", no_args_is_help=True)
 @click.argument("name", type=str, shell_complete=complete_datastreams)
 @click.option("--force", is_flag=True, help="Force deletion without confirmation")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -128,6 +130,7 @@ def delete_datastream(
     client: ElasticsearchClient,
     name: str,
     force: bool,
+    yes: bool,
     dry_run: bool,
 ) -> None:
     """
@@ -139,29 +142,28 @@ def delete_datastream(
 
     Delete a datastream and its backing indices:
     ```bash
-    elastro datastream delete logs-my-app-debug
+    elastro datastream delete logs-my-app-debug --yes
     elastro -o json datastream delete logs-my-app-debug --dry-run
     ```
     """
     require_client()
-    logger.info("datastream.delete name=%s force=%s dry_run=%s", name, force, dry_run)
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_datastream_delete,
-        should_prompt_for_delete,
+    logger.info(
+        "datastream.delete name=%s force=%s yes=%s dry_run=%s",
+        name,
+        force,
+        yes,
+        dry_run,
     )
+    from elastro.cli.deletion import emit_delete_preview, preview_datastream_delete
 
     if dry_run:
         emit_delete_preview(preview_datastream_delete(client, name))
         return
 
+    confirm_or_exit(
+        f"Are you sure you want to delete datastream '{name}'?", yes=yes or force
+    )
     datastream_manager = DatastreamManager(client)
-
-    if should_prompt_for_delete(dry_run=dry_run, force=force):
-        confirm = click.confirm(f"Are you sure you want to delete datastream '{name}'?")
-        if not confirm:
-            click.echo("Operation cancelled.")
-            return
 
     try:
         result = datastream_manager.delete(name)

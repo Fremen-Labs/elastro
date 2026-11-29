@@ -9,6 +9,7 @@ import rich_click as click
 
 from elastro.cli.completion import complete_indices
 from elastro.cli.context import require_client
+from elastro.cli.errors import confirm_or_exit
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.index import IndexManager
@@ -194,6 +195,7 @@ def update_index(client: ElasticsearchClient, name: str, settings: Any) -> None:
 @click.command("delete", no_args_is_help=True)
 @click.argument("name", type=str, shell_complete=complete_indices)
 @click.option("--force", is_flag=True, help="Force deletion without confirmation")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -201,7 +203,7 @@ def update_index(client: ElasticsearchClient, name: str, settings: Any) -> None:
 )
 @click.pass_obj
 def delete_index(
-    client: ElasticsearchClient, name: str, force: bool, dry_run: bool
+    client: ElasticsearchClient, name: str, force: bool, yes: bool, dry_run: bool
 ) -> None:
     """
     Delete an index.
@@ -221,30 +223,25 @@ def delete_index(
     elastro -o json index delete my-logs --dry-run
     ```
 
-    Force delete without confirmation:
+    Delete without confirmation (required off TTY):
     ```bash
-    elastro index delete my-logs --force
+    elastro index delete my-logs --yes
     ```
     """
     require_client()
-    logger.info("index.delete name=%s force=%s dry_run=%s", name, force, dry_run)
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_index_delete,
-        should_prompt_for_delete,
+    logger.info(
+        "index.delete name=%s force=%s yes=%s dry_run=%s", name, force, yes, dry_run
     )
+    from elastro.cli.deletion import emit_delete_preview, preview_index_delete
 
     if dry_run:
         emit_delete_preview(preview_index_delete(client, name))
         return
 
+    confirm_or_exit(
+        f"Are you sure you want to delete index '{name}'?", yes=yes or force
+    )
     index_manager = IndexManager(client)
-
-    if should_prompt_for_delete(dry_run=dry_run, force=force):
-        confirm = click.confirm(f"Are you sure you want to delete index '{name}'?")
-        if not confirm:
-            click.echo("Operation cancelled.")
-            return
 
     try:
         result = index_manager.delete(name)

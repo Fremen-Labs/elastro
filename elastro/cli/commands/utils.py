@@ -8,13 +8,14 @@ from typing import Optional
 import rich_click as click
 
 from elastro.cli.context import require_client
+from elastro.cli.errors import confirm_or_exit
 from elastro.cli.output import format_output
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
+from elastro.core.logger import get_logger
 from elastro.utils.aliases import AliasManager
 from elastro.utils.health import HealthManager
 from elastro.utils.templates import TemplateManager
-from elastro.core.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -188,6 +189,7 @@ def create_template(
     help="Template type",
 )
 @click.option("--force", is_flag=True, help="Force deletion without confirmation")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -199,34 +201,29 @@ def delete_template(
     name: str,
     type: str,
     force: bool,
+    yes: bool,
     dry_run: bool,
 ) -> None:
     """Delete an index template."""
     require_client()
     logger.info(
-        "utils.templates.delete name=%s type=%s force=%s dry_run=%s",
+        "utils.templates.delete name=%s type=%s force=%s yes=%s dry_run=%s",
         name,
         type,
         force,
+        yes,
         dry_run,
     )
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_template_delete,
-        should_prompt_for_delete,
-    )
+    from elastro.cli.deletion import emit_delete_preview, preview_template_delete
 
     if dry_run:
         emit_delete_preview(preview_template_delete(client, name, template_type=type))
         return
 
+    confirm_or_exit(
+        f"Are you sure you want to delete template '{name}'?", yes=yes or force
+    )
     template_manager = TemplateManager(client)
-
-    if should_prompt_for_delete(dry_run=dry_run, force=force):
-        confirm = click.confirm(f"Are you sure you want to delete template '{name}'?")
-        if not confirm:
-            click.echo("Operation cancelled.")
-            return
 
     try:
         result = template_manager.delete(name, template_type=type)
@@ -347,6 +344,7 @@ def create_alias(
 @click.argument("name", type=str)
 @click.argument("index", type=str)
 @click.option("--force", is_flag=True, help="Force deletion without confirmation")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -358,6 +356,7 @@ def delete_alias(
     name: str,
     index: str,
     force: bool,
+    yes: bool,
     dry_run: bool,
 ) -> None:
     """
@@ -375,31 +374,24 @@ def delete_alias(
     """
     require_client()
     logger.info(
-        "utils.aliases.delete name=%s index=%s force=%s dry_run=%s",
+        "utils.aliases.delete name=%s index=%s force=%s yes=%s dry_run=%s",
         name,
         index,
         force,
+        yes,
         dry_run,
     )
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_alias_delete,
-        should_prompt_for_delete,
-    )
+    from elastro.cli.deletion import emit_delete_preview, preview_alias_delete
 
     if dry_run:
         emit_delete_preview(preview_alias_delete(client, name, index))
         return
 
+    confirm_or_exit(
+        f"Are you sure you want to delete alias '{name}' from index '{index}'?",
+        yes=yes or force,
+    )
     alias_manager = AliasManager(client)
-
-    if should_prompt_for_delete(dry_run=dry_run, force=force):
-        confirm = click.confirm(
-            f"Are you sure you want to delete alias '{name}' from index '{index}'?"
-        )
-        if not confirm:
-            click.echo("Operation cancelled.")
-            return
 
     try:
         result = alias_manager.delete(name, index)

@@ -165,10 +165,10 @@ elastro index update INDEX_NAME --settings SETTINGS_FILE
 ### Delete Index
 
 ```bash
-elastro index delete INDEX_NAME [--force] [--dry-run]
+elastro index delete INDEX_NAME [--yes] [--force] [--dry-run]
 ```
 
-The `--force` option skips the confirmation prompt. Use `--dry-run` to preview the planned `DELETE` API call without mutating the cluster (`-o json` for scripting).
+`--yes` (required off TTY) or `--force` skips confirmation. Use `--dry-run` to preview the planned `DELETE` API call without mutating the cluster (`-o json` for scripting).
 
 ### Open Index
 
@@ -320,7 +320,7 @@ elastro datastream get DATASTREAM_NAME
 ### Delete Datastream
 
 ```bash
-elastro datastream delete DATASTREAM_NAME
+elastro datastream delete DATASTREAM_NAME [--yes] [--force] [--dry-run]
 ```
 
 ### Rollover Datastream
