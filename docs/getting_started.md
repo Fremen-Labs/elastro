@@ -219,7 +219,7 @@ for hit in results["hits"]["hits"]:
 Elastro provides a command-line interface for common operations:
 
 ```bash
-# Initialize configuration
+# Initialize configuration (TTY wizard)
 elastro config init
 
 # List available indices

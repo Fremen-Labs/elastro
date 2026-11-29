@@ -160,7 +160,7 @@ print(results)
 ### CLI Usage
 
 ```bash
-# Initialize configuration
+# Initialize configuration (TTY wizard)
 elastro config init
 
 # Launch the Elastro Local Web GUI
@@ -169,10 +169,8 @@ elastro gui
 # Create an index
 elastro index create products --shards 3 --replicas 1
 
-# Interactive Template Wizard
+# Interactive wizards need a TTY
 elastro template wizard
-
-# Interactive ILM Policy Wizard
 elastro ilm create my-policy
 
 # List ILM Policies (Table View)
@@ -230,7 +228,7 @@ elastro ilm list
 # List with full JSON details (limited to first 2)
 elastro ilm list --full
 
-# Create a policy using the Interactive Wizard (Recommended)
+# Create a policy using the interactive wizard (TTY)
 elastro ilm create my-policy
 # Follow the prompts to configure Hot, Warm, Cold, and Delete phases.
 
@@ -268,7 +266,7 @@ elastro snapshot create my_backup snapshot_1
 # Create and wait for completion
 elastro snapshot create my_backup snapshot_2 --wait --indices "logs-*,metrics-*"
 
-# Restore a snapshot (Interactive Wizard)
+# Restore a snapshot using the interactive wizard (TTY)
 elastro snapshot restore
 # Launches a wizard to select repo -> snapshot -> indices -> rename pattern
 

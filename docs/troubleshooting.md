@@ -266,7 +266,7 @@ if not index_manager.exists("my-index"):
 - Configuration file permissions issues
 
 **Solutions:**
-1. Initialize configuration: `elastro config init`
+1. Initialize configuration (TTY): `elastro config init`
 2. Specify profile when running commands: `elastro --profile=dev index list`
 3. Check configuration file permissions
 4. Use environment variables to override configuration temporarily
