@@ -442,8 +442,11 @@ Print current or historical scores from assessment index.
 
 #### `elastro health rollback`
 
+Historical plan syntax. The shipped CLI is:
+
 ```bash
-elastro health rollback --id ROLLBACK_ID [--dry-run]
+elastro health rollback list
+elastro health rollback apply --id ROLLBACK_ID [--dry-run]
 ```
 
 Phase 3.
@@ -826,7 +829,7 @@ Avg size: 2.3 GB
 **Acceptance criteria:**
 - `elastro health assess --history` indexes to `elastro-health-assessments`
 - `elastro health score --history --last N` reads historical scores
-- `elastro health rollback --id rb-...` restores captured settings
+- `elastro health rollback apply --id rb-...` restores captured settings
 - Assess/fix/rollback events logged and optionally indexed to `elastro-health-audit`
 - Rollback files at `~/.elastic/health-rollbacks/` with `0600` permissions
 - `pytest tests/unit/health/` and rollback integration tests pass
