@@ -219,6 +219,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | HEAP-1 | P2 | Heap hotspot WARN when spread ≥30 even if hottest node is below `jvm_heap_warn_pct` (Lima 64 vs 15). Require hottest ≥75%. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
 | SHARD-4 | P2 | Overshard WARN count used the first 50 cat.shards rows, then dropped `.` / `elastro-health-*` from that slice, so Lima under-counted user overshards (4 instead of 12). Filter skippable indices before the serialized cap. | Done |
+| DOC-3 | P2 | `docs/commands_reference.md` described `health rollback --id` but the CLI is `rollback list` / `rollback apply --id`. | Done |
 
 ---
 
