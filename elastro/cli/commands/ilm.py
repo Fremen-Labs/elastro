@@ -9,7 +9,7 @@ from rich.table import Table
 
 from elastro.cli.completion import complete_indices, complete_policies
 from elastro.cli.context import require_client
-from elastro.cli.errors import confirm_or_exit
+from elastro.cli.errors import confirm_or_exit, stdin_is_tty, usage_error
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.ilm import IlmManager
@@ -144,6 +144,8 @@ def create_policy(client: ElasticsearchClient, name: str, file: Optional[str]) -
     elastro ilm create my-policy --file ./policy.json
     ```
     """
+    if not file and not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     require_client()
     logger.info("ilm.create name=%s has_file=%s", name, bool(file))
     manager = IlmManager(client)

@@ -218,7 +218,8 @@ def stress_test():
 
         # Expected failure for wizard due to TTY guard
         if "wizard" in name:
-            if ret != 1 or "interactive terminal" not in out + err:
+            combined = out + err
+            if ret != 2 or "interactive wizard requires a TTY" not in combined:
                 issues.append(
                     f"{name} did not abort correctly as a non-TTY process. Exit code: {ret}"
                 )

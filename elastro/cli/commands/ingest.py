@@ -18,7 +18,7 @@ from rich.syntax import Syntax
 from rich.table import Table
 
 from elastro.cli.context import require_client
-from elastro.cli.errors import confirm_or_exit
+from elastro.cli.errors import confirm_or_exit, stdin_is_tty, usage_error
 from elastro.core.client import ElasticsearchClient
 from elastro.core.logger import get_logger
 
@@ -848,24 +848,14 @@ def pipeline_wizard(client: ElasticsearchClient) -> None:
     elastro ingest pipeline wizard
     ```
     """
+    if not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     logger.info("ingest.pipeline.wizard")
-    import sys
-
     from rich.prompt import Confirm, Prompt
 
     from elastro.core.ingest.pipeline_builder import IngestPipelineBuilder
 
     console = Console()
-
-    # Guard: require interactive TTY
-    if not sys.stdin.isatty():
-        console.print(
-            "[bold red]Error:[/bold red] The pipeline wizard requires an "
-            "interactive terminal (TTY).\n"
-            "[dim]For CI/CD automation, use:[/dim] "
-            "[green]elastro ingest pipeline create --file pipeline.json[/green]"
-        )
-        raise SystemExit(1)
 
     console.print(
         Panel.fit(

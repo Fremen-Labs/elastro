@@ -9,7 +9,7 @@ import rich_click as click
 
 from elastro.cli.completion import complete_indices
 from elastro.cli.context import require_client
-from elastro.cli.errors import confirm_or_exit
+from elastro.cli.errors import confirm_or_exit, stdin_is_tty, usage_error
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.index import IndexManager
@@ -433,6 +433,8 @@ def index_wizard(client: ElasticsearchClient) -> None:
     elastro index wizard
     ```
     """
+    if not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     require_client()
     logger.info("index.wizard")
     from rich.console import Console
