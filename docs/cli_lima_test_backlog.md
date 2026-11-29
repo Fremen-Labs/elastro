@@ -221,6 +221,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | SHARD-4 | P2 | Overshard WARN count used the first 50 cat.shards rows, then dropped `.` / `elastro-health-*` from that slice, so Lima under-counted user overshards (4 instead of 12). Filter skippable indices before the serialized cap. | Done |
 | DOC-3 | P2 | `docs/commands_reference.md` described `health rollback --id` but the CLI is `rollback list` / `rollback apply --id`. | Done |
 | DOC-4 | P2 | `docs/commands_reference.md` invented `config profile`, `datastream exists/stats`, and `rag ingest-repo` / `update-file`. Align with the CLI: `config init/list/get/set`, `datastream rollover`, `rag ingest` / `rag update`, plus missing `doc bulk-delete`, `health fix` / `ilm` / `trends`, and `index fix`. | Done |
+| DOC-5 | P2 | GUI `CLIDocs.vue` health section omitted `health fix` and `rollback list` / `rollback apply --id`. Cluster settings and `tasks cancel` examples were missing `--yes`. | Done |
 
 ---
 
