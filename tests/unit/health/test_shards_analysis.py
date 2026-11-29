@@ -4,7 +4,12 @@ import json
 import unittest
 from pathlib import Path
 
-from elastro.health.shards import analyze_shards, format_bytes, parse_store_size
+from elastro.health.shards import (
+    analyze_shards,
+    format_bytes,
+    parse_store_size,
+    skip_overshard_index,
+)
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "health"
 
@@ -12,6 +17,12 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "health"
 class TestShardAnalysis(unittest.TestCase):
     def setUp(self):
         self.rows = json.loads((FIXTURES / "cat_shards_mixed.json").read_text())
+
+    def test_skip_overshard_index(self):
+        self.assertTrue(skip_overshard_index(".async-search"))
+        self.assertTrue(skip_overshard_index("elastro-health-audit"))
+        self.assertFalse(skip_overshard_index("gold-user"))
+        self.assertFalse(skip_overshard_index("alerts-ado-agents"))
 
     def test_parse_store_size(self):
         self.assertEqual(parse_store_size("1.5mb"), 1572864)

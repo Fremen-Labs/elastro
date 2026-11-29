@@ -31,6 +31,55 @@ class TestShardsCollector(unittest.TestCase):
         headers = self.mock_es.cat.shards.call_args.kwargs["h"]
         self.assertIn("docs", headers)
 
+    def test_collect_filters_system_overshards_before_truncation(self):
+        rows = [
+            {
+                "index": f".sys-{i}",
+                "shard": "0",
+                "prirep": "p",
+                "state": "STARTED",
+                "store": "100b",
+                "node": "n1",
+            }
+            for i in range(60)
+        ]
+        rows.extend(
+            [
+                {
+                    "index": "elastro-health-audit",
+                    "shard": "0",
+                    "prirep": "p",
+                    "state": "STARTED",
+                    "store": "200b",
+                    "node": "n1",
+                },
+                {
+                    "index": "gold-user",
+                    "shard": "0",
+                    "prirep": "p",
+                    "state": "STARTED",
+                    "store": "300b",
+                    "node": "n1",
+                },
+                {
+                    "index": "gold-user",
+                    "shard": "0",
+                    "prirep": "r",
+                    "state": "STARTED",
+                    "store": "300b",
+                    "node": "n2",
+                },
+            ]
+        )
+        self.mock_es.cat.shards.return_value = rows
+        analysis = ShardsCollector().collect(self.ctx).data["analysis"]
+        self.assertEqual(analysis["total_shards"], 63)
+        self.assertEqual(analysis["oversharded_count"], 2)
+        self.assertEqual(
+            [row["index"] for row in analysis["oversharded"]],
+            ["gold-user", "gold-user"],
+        )
+
     @patch("elastro.health.collectors.shards.IndexManager")
     def test_explain_allocation_for_index(self, mock_index_manager_cls):
         from elastro.health.collectors.shards import explain_allocation

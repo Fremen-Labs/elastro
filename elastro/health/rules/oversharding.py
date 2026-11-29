@@ -18,17 +18,10 @@ from elastro.health.shards import (
     DEFAULT_OVERSHARD_THRESHOLD_MB,
     DEFAULT_UNDERSHARD_THRESHOLD_GB,
     format_bytes,
+    skip_overshard_index,
 )
 
 logger = get_logger(__name__)
-
-_ELASTRO_HEALTH_PREFIX = "elastro-health-"
-
-
-def _skip_overshard_index(index: str) -> bool:
-    """System indices and Elastro's own health/audit indices are expected to be tiny."""
-    name = str(index or "")
-    return name.startswith(".") or name.startswith(_ELASTRO_HEALTH_PREFIX)
 
 
 def analysis_without_system_overshards(analysis: dict) -> dict:
@@ -40,7 +33,7 @@ def analysis_without_system_overshards(analysis: dict) -> dict:
         row
         for row in rows
         if isinstance(row, dict)
-        and not _skip_overshard_index(str(row.get("index") or ""))
+        and not skip_overshard_index(str(row.get("index") or ""))
     ]
     if len(user_rows) == len(rows):
         return analysis

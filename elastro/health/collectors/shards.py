@@ -13,7 +13,9 @@ from elastro.health.shards import (
     DEFAULT_OVERSHARD_THRESHOLD_MB,
     DEFAULT_UNDERSHARD_THRESHOLD_GB,
     ShardAnalysis,
+    ShardSizeRecord,
     analyze_shards,
+    skip_overshard_index,
 )
 
 logger = get_logger(__name__)
@@ -107,12 +109,27 @@ def explain_allocation(
     return ClusterManager(ctx.client).allocation_explain()
 
 
+def _user_overshards(analysis: ShardAnalysis) -> List[ShardSizeRecord]:
+    """Drop system/elastro-health overshards before the serialized cap."""
+    return [
+        item for item in analysis.oversharded if not skip_overshard_index(item.index)
+    ]
+
+
 def _analysis_to_dict(analysis: ShardAnalysis) -> Dict[str, Any]:
+    oversharded = _user_overshards(analysis)
+    dropped = analysis.oversharded_count - len(oversharded)
+    if dropped:
+        logger.debug(
+            "Dropped system/elastro overshards from analysis: kept=%s dropped=%s",
+            len(oversharded),
+            dropped,
+        )
     return {
         "total_shards": analysis.total_shards,
         "measured_shards": analysis.measured_shards,
         "avg_bytes": analysis.avg_bytes,
-        "oversharded_count": analysis.oversharded_count,
+        "oversharded_count": len(oversharded),
         "undersharded_count": analysis.undersharded_count,
         "unassigned_count": analysis.unassigned_count,
         "overshard_threshold_bytes": analysis.overshard_threshold_bytes,
@@ -126,7 +143,7 @@ def _analysis_to_dict(analysis: ShardAnalysis) -> Dict[str, Any]:
                 "docs": item.docs,
                 "node": item.node,
             }
-            for item in analysis.oversharded[:50]
+            for item in oversharded[:50]
         ],
         "undersharded": [
             {
