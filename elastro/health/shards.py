@@ -11,6 +11,18 @@ logger = get_logger(__name__)
 
 DEFAULT_OVERSHARD_THRESHOLD_MB = 1.0
 DEFAULT_UNDERSHARD_THRESHOLD_GB = 50.0
+_ELASTRO_HEALTH_PREFIX = "elastro-health-"
+
+
+def skip_overshard_index(index: str) -> bool:
+    """Return True for indices that are expected to be tiny.
+
+    Elasticsearch system indices (``.`` prefix) and Elastro-managed
+    health/audit indices are not operator oversharding.
+    """
+    name = str(index or "")
+    return name.startswith(".") or name.startswith(_ELASTRO_HEALTH_PREFIX)
+
 
 _SIZE_MULTIPLIERS = {
     "b": 1,

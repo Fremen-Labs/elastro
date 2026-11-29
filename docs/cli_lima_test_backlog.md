@@ -217,6 +217,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | TLS-1 | P2 | `security.tls.plain_http` HIGH on `http://127.0.0.1` Lima port-forward. Skip loopback HTTP. | Done |
 | HEAP-1 | P2 | Heap hotspot WARN when spread ≥30 even if hottest node is below `jvm_heap_warn_pct` (Lima 64 vs 15). Require hottest ≥75%. | Done |
 | DOC-2 | P2 | `doc bulk-delete` needs `--yes` in non-interactive mode. | Done |
+| SHARD-4 | P2 | Overshard WARN count used the first 50 cat.shards rows, then dropped `.` / `elastro-health-*` from that slice, so Lima under-counted user overshards (4 instead of 12). Filter skippable indices before the serialized cap. | Done |
 
 ---
 
