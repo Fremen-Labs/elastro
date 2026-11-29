@@ -40,6 +40,7 @@ def scaffold() -> None:
 
     Generates a strongly typed `.painless` file locally, specifically tailored
     to your target context (Runtime Field, Ingest Pipeline, Update, etc).
+    Requires a TTY. Off TTY it exits 2.
     """
     if not stdin_is_tty():
         usage_error("interactive wizard requires a TTY")

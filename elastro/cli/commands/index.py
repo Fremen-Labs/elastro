@@ -421,14 +421,14 @@ def find_indices(client: ElasticsearchClient, pattern: str) -> None:
 @click.pass_obj
 def index_wizard(client: ElasticsearchClient) -> None:
     """
-    Interactive index creation wizard.
+    Interactive TTY index creation wizard.
 
     Guides you through creating an index using "Certified Engineer" best practices.
-    Select from a list of optimized recipes for common use cases.
+    Select from a list of optimized recipes for common use cases. Off TTY it exits 2.
 
     Examples:
 
-    Launch the wizard:
+    Launch the wizard (TTY):
     ```bash
     elastro index wizard
     ```

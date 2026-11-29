@@ -211,13 +211,14 @@ def create_template(
 @click.pass_obj
 def wizard(client: ElasticsearchClient) -> None:
     """
-    Interactive template builder wizard.
+    Interactive TTY template builder wizard.
 
     Guides you through creating a new component or index template.
+    Off TTY it exits 2.
 
     Examples:
 
-    Launch the interactive template wizard:
+    Launch the interactive template wizard (TTY):
     ```bash
     elastro template wizard
     ```

@@ -150,11 +150,12 @@ def init_config(force: bool, profile: str) -> None:
     """
     Initialize the configuration file.
 
-    Launches an interactive wizard to help you configure Elastro.
+    Launches an interactive TTY wizard to help you configure Elastro.
+    Off TTY it exits 2.
 
     Examples:
 
-    Initialize configuration (interactive wizard):
+    Initialize configuration (TTY wizard):
     ```bash
     elastro config init
     ```

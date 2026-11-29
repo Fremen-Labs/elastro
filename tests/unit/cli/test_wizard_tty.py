@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
 from click.testing import CliRunner
 
 from elastro.cli.cli import cli
@@ -74,3 +75,23 @@ def test_index_fix_non_tty_exits_2(monkeypatch) -> None:
     assert result.exit_code == 2
     assert "interactive wizard requires a TTY" in result.stderr
     connect.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["config", "init", "--help"],
+        ["index", "wizard", "--help"],
+        ["index", "fix", "--help"],
+        ["template", "wizard", "--help"],
+        ["ilm", "create", "--help"],
+        ["ingest", "pipeline", "wizard", "--help"],
+        ["ml", "init-job", "--help"],
+        ["painless", "scaffold", "--help"],
+        ["snapshot", "restore", "--help"],
+    ],
+)
+def test_wizard_help_mentions_tty(args: list[str]) -> None:
+    result = CliRunner().invoke(cli, args)
+    assert result.exit_code == 0, result.output
+    assert "TTY" in result.output

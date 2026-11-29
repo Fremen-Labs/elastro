@@ -130,11 +130,12 @@ def create_policy(client: ElasticsearchClient, name: str, file: Optional[str]) -
     Create or update an ILM policy.
 
     If [--file] is provided, the policy is created from the JSON file.
-    Otherwise, an interactive wizard will launch to help you build the policy.
+    Otherwise, an interactive TTY wizard launches to help you build the policy.
+    Off TTY without ``--file`` it exits 2.
 
     Examples:
 
-    Launch Interactive Wizard:
+    Launch Interactive Wizard (TTY):
     ```bash
     elastro ilm create my-new-policy
     ```
