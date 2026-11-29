@@ -82,3 +82,49 @@ def test_restore_direct_yes_passes_indices() -> None:
         rename_replacement=None,
         wait_for_completion=False,
     )
+
+
+def test_repo_delete_without_yes_exits_2() -> None:
+    manager = MagicMock()
+    with patch("elastro.cli.commands.snapshot.SnapshotManager", return_value=manager):
+        result = CliRunner().invoke(
+            snapshot_group, ["repo", "delete", "backup"], obj=_client()
+        )
+    assert result.exit_code == 2
+    assert "--yes is required" in result.stderr
+    manager.delete_repository.assert_not_called()
+
+
+def test_repo_delete_yes_calls_manager() -> None:
+    manager = MagicMock()
+    manager.delete_repository.return_value = True
+    with patch("elastro.cli.commands.snapshot.SnapshotManager", return_value=manager):
+        result = CliRunner().invoke(
+            snapshot_group, ["repo", "delete", "backup", "--yes"], obj=_client()
+        )
+    assert result.exit_code == 0, result.stderr
+    manager.delete_repository.assert_called_once_with("backup")
+
+
+def test_snapshot_delete_without_yes_exits_2() -> None:
+    manager = MagicMock()
+    with patch("elastro.cli.commands.snapshot.SnapshotManager", return_value=manager):
+        result = CliRunner().invoke(
+            snapshot_group, ["delete", "backup", "snap_1"], obj=_client()
+        )
+    assert result.exit_code == 2
+    assert "--yes is required" in result.stderr
+    manager.delete_snapshot.assert_not_called()
+
+
+def test_snapshot_delete_yes_calls_manager() -> None:
+    manager = MagicMock()
+    manager.delete_snapshot.return_value = True
+    with patch("elastro.cli.commands.snapshot.SnapshotManager", return_value=manager):
+        result = CliRunner().invoke(
+            snapshot_group,
+            ["delete", "backup", "snap_1", "--yes"],
+            obj=_client(),
+        )
+    assert result.exit_code == 0, result.stderr
+    manager.delete_snapshot.assert_called_once_with("backup", "snap_1")

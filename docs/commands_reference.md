@@ -88,11 +88,11 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage Snapshots and Repositories.
 **Why it's important**: Hardware failures, ransomware, or unexpected deletions happen. Standardized cluster snapshotting is the only reliable path to disaster recovery (DR). 
 
-- **`repo`**: Manage the snapshot storage backends (e.g., S3, Azure Blob, or local FS).
+- **`repo`**: Manage the snapshot storage backends (e.g., S3, Azure Blob, or local FS). `repo delete` needs `--yes` off TTY (`--dry-run` previews).
 - **`create`**: Trigger a manual snapshot of the cluster or specific indices.
 - **`list`**: View all historical snapshots held in a repository.
 - **`restore`**: Restore a snapshot (`--indices`, `--rename-pattern`, `--yes` required off TTY). Omitting repo/snapshot launches a TTY wizard.
-- **`delete`**: Prune old snapshots to reclaim storage space.
+- **`delete`**: Delete a snapshot (`--yes` required off TTY, `--dry-run` previews).
 
 ---
 
