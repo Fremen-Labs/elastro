@@ -29,7 +29,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 
 - **`wizard`**: Interactive wizard for creating indices using "Certified Engineer" optimized recipes (highly recommended).
 - **`list`** / **`find`**: Filter and list indices, displaying vital statistics like size, document counts, and health status.
-- **`create`** / **`delete`**: Safely deploy mapped index schemas or purge indices entirely.
+- **`create`** / **`delete`**: Safely deploy mapped index schemas or purge indices entirely. `delete` needs `--yes` off TTY (`--force` is an alias; `--dry-run` previews).
 - **`get`** / **`exists`**: Query the exact structure, mappings, and existence of a target index.
 - **`update`**: Inject dynamic settings updates into live indices.
 - **`close`** / **`open`**: Freeze indices to save cluster memory footprint, and thaw them later for searching.
@@ -58,7 +58,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`create`**: Establish a new datastream (requires a matching index template).
 - **`list`** / **`get`**: Discover and inspect streaming channels.
 - **`rollover`**: Roll the write index of a data stream.
-- **`delete`**: Teardown deprecated datastreams.
+- **`delete`**: Teardown deprecated datastreams (`--yes` required off TTY; `--dry-run` previews).
 
 ---
 
@@ -69,7 +69,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`wizard`**: An interactive wizard that makes assembling advanced index schemas from reusable component templates easy.
 - **`create`**: Apply a template JSON manifest to the cluster.
 - **`list`** / **`get`**: Inspect currently active templates.
-- **`delete`**: Purge outdated templates.
+- **`delete`**: Purge outdated templates (`--yes` required off TTY; `--dry-run` previews).
 
 ---
 
@@ -79,7 +79,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 
 - **`create`**: Upload a JSON ILM policy (`--file`). Without `--file`, `elastro ilm create NAME` launches an interactive wizard (TTY).
 - **`list`** / **`get`**: Inspect the policies currently governing your cluster data.
-- **`delete`**: Remove an ILM policy.
+- **`delete`**: Remove an ILM policy (`--yes` required off TTY; `--dry-run` previews).
 - **`start`** / **`stop`**: Enable or disable ILM on the cluster (`--yes` or `--dry-run` required for mutations).
 
 ---
@@ -101,8 +101,8 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Why it's important**: Fast access to high-level cluster metrics and organizational operations for general system administration.
 
 - **`health`**: Get a quick snapshot of the cluster's pulse (Green, Yellow, Red) and node availability.
-- **`aliases`**: Inspect index aliases, showing how applications transparently route to underlying indices.
-- **`templates`**: Manage legacy index templates (if supporting older Elasticsearch 7.x clusters).
+- **`aliases`**: Inspect index aliases, showing how applications transparently route to underlying indices. `aliases delete` needs `--yes` off TTY.
+- **`templates`**: Manage legacy index templates (if supporting older Elasticsearch 7.x clusters). `templates delete` needs `--yes` off TTY.
 
 ---
 
