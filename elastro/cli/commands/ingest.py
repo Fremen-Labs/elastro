@@ -18,6 +18,7 @@ from rich.syntax import Syntax
 from rich.table import Table
 
 from elastro.cli.context import require_client
+from elastro.cli.errors import confirm_or_exit
 from elastro.core.client import ElasticsearchClient
 from elastro.core.logger import get_logger
 
@@ -1083,7 +1084,7 @@ def pipeline_create(
 
 @pipeline_group.command(name="delete", no_args_is_help=True)
 @click.argument("pipeline_id", type=str)
-@click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt")
+@click.option("--yes", "-y", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -1101,7 +1102,7 @@ def pipeline_delete(
     Example:
 
     ```bash
-    elastro ingest pipeline delete web-logs
+    elastro ingest pipeline delete web-logs --yes
     elastro -o json ingest pipeline delete web-logs --dry-run
     ```
     """
@@ -1111,8 +1112,6 @@ def pipeline_delete(
         dry_run,
         yes,
     )
-    from rich.prompt import Confirm
-
     from elastro.cli.deletion import emit_delete_preview, preview_pipeline_delete
 
     console = Console()
@@ -1122,14 +1121,7 @@ def pipeline_delete(
         emit_delete_preview(preview_pipeline_delete(client, pipeline_id))
         return
 
-    if not yes:
-        if not Confirm.ask(
-            f"Delete pipeline [bold red]{pipeline_id}[/bold red]?",
-            default=False,
-        ):
-            console.print("[dim]Aborted.[/dim]")
-            return
-
+    confirm_or_exit(f"Delete pipeline '{pipeline_id}'?", yes=yes)
     require_client()
     try:
         es = client.client

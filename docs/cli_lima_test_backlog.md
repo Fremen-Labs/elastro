@@ -228,6 +228,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | SNAP-3 | P2 | README/GUI advertised `snapshot restore REPO SNAP --indices ...` but restore had no `--indices` and always prompted. Add `--indices` / `--yes` / rename flags; TTY wizard only when repo/snapshot omitted. | Done |
 | SNAP-4 | P2 | `snapshot delete` and `snapshot repo delete` used `click.confirm` with no `--yes`, so non-interactive deletes could not confirm. | Done |
 | DEL-1 | P2 | `index/datastream/template/ilm/utils` deletes used `click.confirm` without `--yes`, so off-TTY callers could not confirm. Add `--yes` (keep `--force`); use `confirm_or_exit`. | Done |
+| INGEST-1 | P2 | `ingest pipeline delete` had `--yes` but used Rich `Confirm.ask` with no TTY check, so off-TTY callers without `--yes` did not exit 2. Use `confirm_or_exit`. | Done |
 
 ---
 
