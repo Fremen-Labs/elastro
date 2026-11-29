@@ -180,7 +180,7 @@ elastro ilm list
 # List with full JSON details
 elastro ilm list --full
 
-# Create a policy using the Interactive Wizard (Recommended)
+# Create a policy using the interactive wizard (TTY)
 elastro ilm create my-policy
 
 # Create a policy from a file
@@ -236,7 +236,7 @@ elastro snapshot create my_backup snapshot_2 --wait --indices &quot;logs-*,metri
 
         <h3 class="subsection-title">Restoration</h3>
         <CodeBlock
-          code="# Restore a snapshot (Interactive Wizard)
+          code="# Restore a snapshot using the interactive wizard (TTY)
 elastro snapshot restore
 # Launches a wizard to select repo -> snapshot -> indices -> rename pattern
 

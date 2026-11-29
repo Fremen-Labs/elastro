@@ -232,6 +232,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | DOC-7 | P2 | `docs/cli_usage.md` advertised `doc delete` / `doc bulk-delete` without `--yes`. `commands_reference.md` omitted `--yes` on index/datastream/template/ilm/utils deletes. | Done |
 | WIZ-1 | P2 | Remaining TTY wizards (`index wizard`, `template wizard`, `ilm create` without `--file`, `config init`, `ingest pipeline wizard`) lacked a shared exit-2 TTY gate. `ingest pipeline wizard` already checked TTY but exited 1. | Done |
 | DOC-8 | P2 | GUI `CLIDocs.vue` omitted `ingest pipeline create/delete` (`--yes` off TTY) and did not mark `config init` / `index wizard` / `template wizard` as TTY. | Done |
+| DOC-9 | P2 | README, `cli_usage.md`, `getting_started.md`, and `commands_reference.md` still advertised `config init` / `template wizard` / `ilm create` without a TTY note after WIZ-1. | Done |
 
 ---
 

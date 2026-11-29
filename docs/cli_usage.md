@@ -21,7 +21,7 @@ Before using the CLI, you'll need to configure your Elasticsearch connection det
 elastro config init
 ```
 
-This creates a default configuration file at `~/.elastic/config.yaml`.
+This is a TTY wizard and creates `~/.elastic/config.yaml`. Off TTY it exits 2.
 
 ### 2. Configure Authentication
 
@@ -441,7 +441,7 @@ elastro config set elasticsearch.timeout 60
 ### Using Multiple Profiles
 
 ```bash
-# Initialize production profile
+# Initialize production profile (TTY wizard)
 elastro config init --profile production
 
 # Set production configuration

@@ -8,7 +8,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage local configuration and connection profiles.
 **Why it's important**: Centralizing connection strings, credentials, and API keys ensures you don't accidentally leak secrets or push them to version control. It also enables rapid context-switching between dev, staging, and production environments.
 
-- **`init`**: Interactive wizard to create `~/.elastic/config.yaml`.
+- **`init`**: Interactive TTY wizard to create `~/.elastic/config.yaml`.
 - **`list`**: Show the active profile (secrets masked).
 - **`get`**: Read one key (`elastro config get elasticsearch.hosts`).
 - **`set`**: Set a key. Use `--profile NAME` to write a named profile.
@@ -27,7 +27,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage Elasticsearch indices.
 **Why it's important**: Indices are the foundational storage mechanism of Elasticsearch. Proper index management ensures that your data is correctly sharded, optimally routed, and easily purged.
 
-- **`wizard`**: Interactive wizard for creating indices using "Certified Engineer" optimized recipes (highly recommended).
+- **`wizard`**: Interactive TTY wizard for creating indices using "Certified Engineer" optimized recipes (highly recommended).
 - **`list`** / **`find`**: Filter and list indices, displaying vital statistics like size, document counts, and health status.
 - **`create`** / **`delete`**: Safely deploy mapped index schemas or purge indices entirely. `delete` needs `--yes` off TTY (`--force` is an alias; `--dry-run` previews).
 - **`get`** / **`exists`**: Query the exact structure, mappings, and existence of a target index.
@@ -66,7 +66,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage index and component templates.
 **Why it's important**: Templates guarantee that newly generated rolling indices (or datastreams) automatically inherit the correct shards, replicas, mappings, and lifecycles dynamically, avoiding manual intervention at runtime.
 
-- **`wizard`**: An interactive wizard that makes assembling advanced index schemas from reusable component templates easy.
+- **`wizard`**: An interactive TTY wizard that makes assembling advanced index schemas from reusable component templates easy.
 - **`create`**: Apply a template JSON manifest to the cluster.
 - **`list`** / **`get`**: Inspect currently active templates.
 - **`delete`**: Purge outdated templates (`--yes` required off TTY; `--dry-run` previews).
