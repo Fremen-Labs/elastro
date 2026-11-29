@@ -71,6 +71,7 @@ def test_esql_query_error_goes_to_stderr() -> None:
 def test_template_wizard_deploy_error_exits_1_on_stderr(monkeypatch) -> None:
     prompts = iter(["component", "my-template"])
     confirms = iter([False, False, True])
+    monkeypatch.setattr("elastro.cli.commands.template.stdin_is_tty", lambda: True)
     monkeypatch.setattr(
         "elastro.cli.commands.template.Prompt.ask",
         lambda *_args, **_kwargs: next(prompts),
