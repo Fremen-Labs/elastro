@@ -225,13 +225,15 @@ The `--partial` flag enables partial document updates.
 ### Delete Document
 
 ```bash
-elastro doc delete INDEX_NAME DOCUMENT_ID [--dry-run]
+elastro doc delete INDEX_NAME DOCUMENT_ID [--yes] [--dry-run]
 ```
+
+`--yes` is required off TTY. `--dry-run` skips the confirm gate.
 
 ### Bulk Delete Documents
 
 ```bash
-elastro doc bulk-delete INDEX_NAME --file IDS_FILE [--dry-run]
+elastro doc bulk-delete INDEX_NAME --file IDS_FILE [--yes] [--dry-run]
 ```
 
 The file should contain a JSON array of document IDs.
