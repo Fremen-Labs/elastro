@@ -139,13 +139,14 @@ pip install git+https://github.com/Fremen-Labs/elastro.git"
           Initialize configuration and perform common operations.
         </p>
         <CodeBlock
-          code="# Initialize configuration
+          code="# Initialize configuration (TTY wizard)
 elastro config init
 
 # Create an index
 elastro index create products --shards 3 --replicas 1
 
-# Interactive Template Wizard
+# Interactive wizards need a TTY
+elastro index wizard
 elastro template wizard
 
 # Add a document
@@ -393,11 +394,15 @@ elastro tasks cancel pT_C3E0hSkmI3Q7Qlw_9Xg:1483 --yes"
         </p>
 
         <CodeBlock
-          code="# List all configured Ingest node pipelines 
+          code="# List all configured Ingest node pipelines
 elastro ingest pipelines
 
 # Fetch the specific processor array for a single pipeline
 elastro ingest pipelines --id raw-logs-ingest
+
+# Wizard needs a TTY; automation uses --file / --yes
+elastro ingest pipeline create web-logs --file ./pipeline.json
+elastro ingest pipeline delete web-logs --yes
 
 # Simulate a raw JSON document injection securely against an interceptor
 elastro ingest simulate raw-logs-ingest --doc '{&quot;_source&quot;: {&quot;message&quot;: &quot;10.0.0.1 - ERROR 500&quot;}}'"
