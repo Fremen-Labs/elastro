@@ -77,8 +77,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage Index Lifecycle Management (ILM) policies.
 **Why it's important**: Managing the cost of compute versus storage requires aging out data. ILM policies automate the transition of indices through Hot, Warm, Cold, and Delete phases automatically, saving enormous amounts of hardware resources.
 
-- **`wizard`**: Interactively define retention durations, rollover sizes, and phase transitions to build robust lifecycle policies without writing complex JSON.
-- **`create`**: Upload a customized JSON ILM policy.
+- **`create`**: Upload a JSON ILM policy (`--file`). Without `--file`, `elastro ilm create NAME` launches an interactive wizard (TTY).
 - **`list`** / **`get`**: Inspect the policies currently governing your cluster data.
 - **`delete`**: Remove an ILM policy.
 - **`start`** / **`stop`**: Enable or disable ILM on the cluster (`--yes` or `--dry-run` required for mutations).
@@ -154,6 +153,8 @@ Global `-o json|yaml|table` belongs on the root group: `elastro -o json coverage
 - **`auto-map`**: Sample a dataset to infer optimal Elasticsearch field mappings (including nested objects) automatically.
 - **`grok-builder`**: A dual-mode (Deterministic and AI-Assisted) builder to rapidly construct and test Grok patterns against the ES Simulate API.
 - **`pipelines`**: List and inspect currently active server-side Elasticsearch ingest pipelines.
+- **`pipeline wizard`**: Interactive TTY builder (`elastro ingest pipeline wizard`).
+- **`pipeline create` / `delete`**: Deploy or remove a pipeline from a JSON file (`delete` needs `--yes` off TTY; `--dry-run` previews).
 - **`simulate`**: Test an existing pipeline against a sample document or file to verify its transformations.
 
 ---

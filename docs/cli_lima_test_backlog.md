@@ -223,6 +223,8 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | DOC-4 | P2 | `docs/commands_reference.md` invented `config profile`, `datastream exists/stats`, and `rag ingest-repo` / `update-file`. Align with the CLI: `config init/list/get/set`, `datastream rollover`, `rag ingest` / `rag update`, plus missing `doc bulk-delete`, `health fix` / `ilm` / `trends`, and `index fix`. | Done |
 | DOC-5 | P2 | GUI `CLIDocs.vue` health section omitted `health fix` and `rollback list` / `rollback apply --id`. Cluster settings and `tasks cancel` examples were missing `--yes`. | Done |
 | SNAP-2 | P2 | `snapshot restore` wizard printed list failures and returned exit 0. Exit 1 via `exit_from_exception`. | Done |
+| RAG-1 | P3 | Duplicate `ElasticsearchClient` / `GraphRAGManager` imports in `elastro/cli/commands/rag.py` (ruff F811). | Done |
+| DOC-6 | P2 | `docs/commands_reference.md` invented `ilm wizard`. The CLI is `ilm create NAME` (wizard when no `--file`). Document `ingest pipeline wizard/create/delete`. Historical plan rollback examples now point at `rollback list` / `rollback apply --id`. | Done |
 
 ---
 
