@@ -81,6 +81,35 @@ class TestHealthFixCLI:
 
     @patch("elastro.cli.cli.ElasticsearchClient.connect")
     @patch("elastro.health.remediation.fix.diagnose_unhealthy_indices")
+    def test_fix_blocks_confirm_off_tty_without_yes(
+        self,
+        mock_diagnose,
+        mock_connect,
+        runner,
+    ):
+        from elastro.health.remediation.models import IndexDiagnosis
+
+        mock_connect.return_value = None
+        mock_diagnose.return_value = [
+            IndexDiagnosis(
+                index_name="logs-2024",
+                health="yellow",
+                suggested_action_id="reroute_failed",
+            )
+        ]
+
+        result = runner.invoke(
+            cli,
+            ["-h", "http://localhost:9205", "-o", "table", "health", "fix"],
+        )
+
+        assert result.exit_code == 0, result.output
+        combined = f"{result.output}\n{result.stderr}"
+        assert "Blocked" in combined or "confirmation required" in combined.lower()
+        assert "--yes" in combined
+
+    @patch("elastro.cli.cli.ElasticsearchClient.connect")
+    @patch("elastro.health.remediation.fix.diagnose_unhealthy_indices")
     def test_fix_dry_run_json_is_scriptable(
         self,
         mock_diagnose,

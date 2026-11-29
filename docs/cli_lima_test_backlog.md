@@ -235,6 +235,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | DOC-9 | P2 | README, `cli_usage.md`, `getting_started.md`, and `commands_reference.md` still advertised `config init` / `template wizard` / `ilm create` without a TTY note after WIZ-1. | Done |
 | WIZ-2 | P2 | Deprecated `index fix` still ran `run_health_fix(interactive=True)` with Rich `Confirm.ask` and no TTY gate, so off-TTY callers could not exit 2 before connecting. | Done |
 | DOC-10 | P2 | Wizard `--help` for `config init`, `index wizard`, `template wizard`, `ilm create`, `ml init-job`, `painless scaffold`, and `snapshot restore` omitted TTY after WIZ-1. Ingest pipeline wizard already said TTY. | Done |
+| FIX-1 | P2 | `health fix` / `assess --fix` set `interactive=True` whenever `--yes`/`--dry-run` were absent, so off-TTY callers hit Rich `Confirm.ask` instead of the non-interactive `--yes` block. | Done |
 
 ---
 
