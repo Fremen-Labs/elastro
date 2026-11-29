@@ -91,7 +91,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`repo`**: Manage the snapshot storage backends (e.g., S3, Azure Blob, or local FS).
 - **`create`**: Trigger a manual snapshot of the cluster or specific indices.
 - **`list`**: View all historical snapshots held in a repository.
-- **`restore`**: Recover your cluster state and data instantly from a previously saved snapshot.
+- **`restore`**: Restore a snapshot (`--indices`, `--rename-pattern`, `--yes` required off TTY). Omitting repo/snapshot launches a TTY wizard.
 - **`delete`**: Prune old snapshots to reclaim storage space.
 
 ---

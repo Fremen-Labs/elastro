@@ -273,7 +273,7 @@ elastro snapshot restore
 # Launches a wizard to select repo -> snapshot -> indices -> rename pattern
 
 # Restore specific indices from CLI
-elastro snapshot restore my_backup snapshot_1 --indices "logs-*"
+elastro snapshot restore my_backup snapshot_1 --indices "logs-*" --yes
 ```
 
 ## Documentation

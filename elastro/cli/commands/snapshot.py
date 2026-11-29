@@ -7,7 +7,12 @@ from rich.panel import Panel
 from rich.table import Table
 
 from elastro.cli.context import require_client
-from elastro.cli.errors import exit_from_exception
+from elastro.cli.errors import (
+    confirm_or_exit,
+    exit_from_exception,
+    stdin_is_tty,
+    usage_error,
+)
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.logger import get_logger
@@ -280,18 +285,60 @@ def create_snapshot(
         exit(1)
 
 
+def _run_restore(
+    manager: SnapshotManager,
+    *,
+    repository: str,
+    snapshot: str,
+    indices: str,
+    rename_pattern: Optional[str],
+    rename_replacement: Optional[str],
+    yes: bool,
+) -> None:
+    confirm_or_exit(
+        f"Restore snapshot '{snapshot}' from '{repository}' (indices={indices})?",
+        yes=yes,
+    )
+    try:
+        resp = manager.restore_snapshot(
+            repository,
+            snapshot,
+            indices=indices,
+            rename_pattern=rename_pattern,
+            rename_replacement=rename_replacement,
+            wait_for_completion=False,
+        )
+        if resp.get("accepted", False):
+            console.print("[bold green]Restore operation accepted.[/]")
+        else:
+            console.print("[bold green]Restore started.[/]")
+    except OperationError as e:
+        error_console.print(f"[bold red]Error restoring snapshot:[/] {str(e)}")
+        exit(1)
+
+
 @snapshot_group.command("restore")
 @click.argument("repository", required=False)
 @click.argument("snapshot", required=False)
+@click.option("--indices", default="_all", help="Indices to restore")
+@click.option("--rename-pattern", help="Regex pattern for index renaming")
+@click.option("--rename-replacement", help="Replacement string for renamed indices")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.pass_obj
 def restore_snapshot(
-    client: ElasticsearchClient, repository: Optional[str], snapshot: Optional[str]
+    client: ElasticsearchClient,
+    repository: Optional[str],
+    snapshot: Optional[str],
+    indices: str,
+    rename_pattern: Optional[str],
+    rename_replacement: Optional[str],
+    yes: bool,
 ) -> None:
     """
     Restore a snapshot.
 
     Restores indices from a snapshot.
-    If no arguments are provided, launches an INTERACTIVE WIZARD to select repo and snapshot.
+    If repository or snapshot is omitted, launches an interactive TTY wizard.
 
     Examples:
 
@@ -300,29 +347,29 @@ def restore_snapshot(
     elastro snapshot restore
     ```
 
-    Direct Restore from Command Line:
+    Direct restore (``--yes`` required off TTY):
     ```bash
-    elastro snapshot restore my_backup snap_1
+    elastro snapshot restore my_backup snap_1 --indices "logs-*" --yes
     ```
     """
     require_client()
     logger.info(
-        "snapshot.restore repository=%s snapshot=%s",
+        "snapshot.restore repository=%s snapshot=%s indices=%s yes=%s",
         repository or "-",
         snapshot or "-",
+        indices,
+        yes,
     )
     manager = SnapshotManager(client)
-    from rich.prompt import Confirm, Prompt
+    from rich.prompt import Prompt
 
-    # WIZARD MODE if args missing
     if not repository or not snapshot:
+        if not stdin_is_tty():
+            usage_error(
+                "Error: repository and snapshot are required in non-interactive mode"
+            )
         console.print(Panel("🧙 [bold blue]Restore Wizard[/]", border_style="blue"))
-
         console.print("\n[bold]Repository Configuration:[/bold]")
-        console.print(
-            "Snapshots are immutable point-in-time backups stored in external Repositories (like AWS S3 or a shared FileSystem)."
-        )
-        # 1. Select Repository
         try:
             repos_dict = manager.list_repositories()
         except Exception as exc:
@@ -333,7 +380,6 @@ def restore_snapshot(
             console.print("[yellow]No repositories found.[/]")
             return
 
-        # If user didn't provide repo, ask for it
         if not repository:
             console.print("\nAvailable Repositories:")
             for i, r in enumerate(repo_names):
@@ -342,7 +388,6 @@ def restore_snapshot(
             repo_idx = int(Prompt.ask("Select Repository", default="1")) - 1
             repository = repo_names[repo_idx]
 
-        # 2. Select Snapshot
         if not snapshot:
             console.print(f"\nFetching snapshots from [bold]{repository}[/]...")
             try:
@@ -354,10 +399,7 @@ def restore_snapshot(
                 console.print("[yellow]No snapshots found in repository.[/]")
                 return
 
-            # Sort by time desc
             snaps.sort(key=lambda x: x.get("start_time_in_millis", 0), reverse=True)
-
-            # Show top 10
             console.print("\nRecent Snapshots:")
             limit = min(10, len(snaps))
             for i in range(limit):
@@ -369,50 +411,15 @@ def restore_snapshot(
             snap_idx = int(Prompt.ask("Select Snapshot", default="1")) - 1
             snapshot = snaps[snap_idx]["snapshot"]
 
-    # 3. Restore Options
-    console.print("\n[bold]Restore Options:[/bold]")
-    console.print(
-        "You can surgically restore specific indices or the entire snapshot. Renaming indices during restore (e.g. prefixing with 'restored_') prevents accidentally overwriting live production data."
+    _run_restore(
+        manager,
+        repository=str(repository),
+        snapshot=str(snapshot),
+        indices=indices,
+        rename_pattern=rename_pattern,
+        rename_replacement=rename_replacement,
+        yes=yes,
     )
-    indices = Prompt.ask("Indices to restore", default="_all")
-    rename_pattern = None
-    rename_replacement = None
-
-    if Confirm.ask("Rename indices during restore?", default=False):
-        rename_pattern = Prompt.ask("  Rename Pattern (Regex)", default="(.+)")
-        rename_replacement = Prompt.ask("  Replacement", default="restored_$1")
-
-    # 4. Confirm
-    console.print(
-        f"\n[bold]Plan:[/]\n  Repository: {repository}\n  Snapshot: {snapshot}\n  Indices: {indices}"
-    )
-    if rename_pattern:
-        console.print(f"  Rename: '{rename_pattern}' -> '{rename_replacement}'")
-
-    if not Confirm.ask("\nProceed with restore?", default=False):
-        console.print("Restore cancelled.")
-        return
-
-    # Execute
-    try:
-        resp = manager.restore_snapshot(
-            repository,
-            snapshot,
-            indices=indices,
-            rename_pattern=rename_pattern,
-            rename_replacement=rename_replacement,
-            wait_for_completion=False,
-        )
-        accepted = resp.get("accepted", False)
-        if accepted:
-            console.print("[bold green]Restore operation accepted.[/]")
-        else:
-            # Sometimes restores return full info if wait=True, but we default wait=False here
-            console.print("[bold green]Restore started.[/]")
-
-    except OperationError as e:
-        error_console.print(f"[bold red]Error restoring snapshot:[/] {str(e)}")
-        exit(1)
 
 
 @snapshot_group.command("delete", no_args_is_help=True)
