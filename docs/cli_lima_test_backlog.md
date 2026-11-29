@@ -226,6 +226,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | RAG-1 | P3 | Duplicate `ElasticsearchClient` / `GraphRAGManager` imports in `elastro/cli/commands/rag.py` (ruff F811). | Done |
 | DOC-6 | P2 | `docs/commands_reference.md` invented `ilm wizard`. The CLI is `ilm create NAME` (wizard when no `--file`). Document `ingest pipeline wizard/create/delete`. Historical plan rollback examples now point at `rollback list` / `rollback apply --id`. | Done |
 | SNAP-3 | P2 | README/GUI advertised `snapshot restore REPO SNAP --indices ...` but restore had no `--indices` and always prompted. Add `--indices` / `--yes` / rename flags; TTY wizard only when repo/snapshot omitted. | Done |
+| SNAP-4 | P2 | `snapshot delete` and `snapshot repo delete` used `click.confirm` with no `--yes`, so non-interactive deletes could not confirm. | Done |
 
 ---
 

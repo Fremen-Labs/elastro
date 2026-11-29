@@ -136,11 +136,13 @@ def create_repository(
     is_flag=True,
     help="Preview deletion without executing (scriptable with -o json)",
 )
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.pass_obj
 def delete_repository(
     client: ElasticsearchClient,
     name: str,
     dry_run: bool,
+    yes: bool,
 ) -> None:
     """
     Delete a snapshot repository.
@@ -151,12 +153,12 @@ def delete_repository(
 
     Delete a repository definition:
     ```bash
-    elastro snapshot repo delete my_backup
+    elastro snapshot repo delete my_backup --yes
     elastro -o json snapshot repo delete my_backup --dry-run
     ```
     """
     require_client()
-    logger.info("snapshot.repo.delete name=%s dry_run=%s", name, dry_run)
+    logger.info("snapshot.repo.delete name=%s dry_run=%s yes=%s", name, dry_run, yes)
     from elastro.cli.deletion import (
         emit_delete_preview,
         preview_snapshot_repository_delete,
@@ -166,9 +168,8 @@ def delete_repository(
         emit_delete_preview(preview_snapshot_repository_delete(client, name))
         return
 
+    confirm_or_exit(f"Delete repository '{name}'?", yes=yes)
     manager = SnapshotManager(client)
-    if not click.confirm(f"Delete repository '{name}'?"):
-        return
 
     try:
         if manager.delete_repository(name):
@@ -430,12 +431,14 @@ def restore_snapshot(
     is_flag=True,
     help="Preview deletion without executing (scriptable with -o json)",
 )
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.pass_obj
 def delete_snapshot(
     client: ElasticsearchClient,
     repository: str,
     snapshot: str,
     dry_run: bool,
+    yes: bool,
 ) -> None:
     """
     Delete a snapshot.
@@ -446,16 +449,17 @@ def delete_snapshot(
 
     Delete a snapshot:
     ```bash
-    elastro snapshot delete my_backup snap_old
+    elastro snapshot delete my_backup snap_old --yes
     elastro -o json snapshot delete my_backup snap_old --dry-run
     ```
     """
     require_client()
     logger.info(
-        "snapshot.delete repository=%s snapshot=%s dry_run=%s",
+        "snapshot.delete repository=%s snapshot=%s dry_run=%s yes=%s",
         repository,
         snapshot,
         dry_run,
+        yes,
     )
     from elastro.cli.deletion import emit_delete_preview, preview_snapshot_delete
 
@@ -463,13 +467,11 @@ def delete_snapshot(
         emit_delete_preview(preview_snapshot_delete(client, repository, snapshot))
         return
 
+    confirm_or_exit(
+        f"Permanently delete snapshot '{snapshot}' from repository '{repository}'?",
+        yes=yes,
+    )
     manager = SnapshotManager(client)
-
-    if not click.confirm(
-        f"Permanently delete snapshot '{snapshot}' from repository '{repository}'?"
-    ):
-        click.echo("Operation cancelled.")
-        return
 
     try:
         if manager.delete_snapshot(repository, snapshot):
