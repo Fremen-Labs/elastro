@@ -87,7 +87,7 @@ tm.apply("filebeat-logs", ilm_policy_name="logs-30d")
 ```bash
 elastro coverage check --service my-app --window 15m
 elastro coverage check --pattern "traces-apm*" --min-docs 100 --max-age 5m
-elastro coverage check --all --output table
+elastro -o table coverage check --all
 ```
 
 **Python API**
