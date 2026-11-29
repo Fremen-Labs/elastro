@@ -1,6 +1,11 @@
 """Health check and diagnostics operations for Elasticsearch."""
 
+from __future__ import annotations
+
+import warnings
 from typing import Any, Dict, List, Optional
+
+from elasticsearch.exceptions import ElasticsearchWarning
 
 from elastro.core.client import ElasticsearchClient
 from elastro.core.cluster import is_no_unassigned_shard
@@ -161,9 +166,14 @@ class HealthManager:
     def cluster_settings(self, include_defaults: bool = False) -> Dict[str, Any]:
         logger.debug("Fetching cluster settings include_defaults=%s", include_defaults)
         try:
-            return dict(
-                self._es.cluster.get_settings(include_defaults=include_defaults)
-            )
+            # include_defaults=True returns deprecated xpack SSL keystore
+            # passwords and elasticsearch-py emits ElasticsearchWarning.
+            with warnings.catch_warnings():
+                if include_defaults:
+                    warnings.simplefilter("ignore", ElasticsearchWarning)
+                return dict(
+                    self._es.cluster.get_settings(include_defaults=include_defaults)
+                )
         except Exception as e:
             logger.error("Cluster settings request failed: %s", e, exc_info=True)
             raise OperationError(f"Failed to get cluster settings: {str(e)}")
