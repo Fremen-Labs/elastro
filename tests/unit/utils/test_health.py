@@ -1,9 +1,11 @@
 """Unit tests for the Health Manager module."""
 
 import unittest
+import warnings
 from unittest.mock import Mock, patch, MagicMock
 
 import pytest
+from elasticsearch.exceptions import ElasticsearchWarning
 
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
@@ -388,6 +390,24 @@ class TestHealthManager(unittest.TestCase):
         # Assertions
         self.mock_es.cluster.get_settings.assert_called_once_with(include_defaults=True)
         self.assertEqual(result, expected_result)
+
+    def test_cluster_settings_defaults_hides_elasticsearch_warning(self):
+        def _emit_warning(**kwargs):
+            warnings.warn(
+                "[xpack.security.transport.ssl.keystore.password] setting was deprecated",
+                ElasticsearchWarning,
+                stacklevel=1,
+            )
+            return {"persistent": {}, "transient": {}, "defaults": {}}
+
+        self.mock_es.cluster.get_settings.side_effect = _emit_warning
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = self.health_manager.cluster_settings(include_defaults=True)
+        self.assertEqual(result["defaults"], {})
+        self.assertFalse(
+            any(issubclass(item.category, ElasticsearchWarning) for item in caught)
+        )
 
     def test_cluster_settings_error(self):
         """Test error handling when getting cluster settings fails."""
