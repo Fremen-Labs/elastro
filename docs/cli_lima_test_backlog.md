@@ -233,6 +233,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | WIZ-1 | P2 | Remaining TTY wizards (`index wizard`, `template wizard`, `ilm create` without `--file`, `config init`, `ingest pipeline wizard`) lacked a shared exit-2 TTY gate. `ingest pipeline wizard` already checked TTY but exited 1. | Done |
 | DOC-8 | P2 | GUI `CLIDocs.vue` omitted `ingest pipeline create/delete` (`--yes` off TTY) and did not mark `config init` / `index wizard` / `template wizard` as TTY. | Done |
 | DOC-9 | P2 | README, `cli_usage.md`, `getting_started.md`, and `commands_reference.md` still advertised `config init` / `template wizard` / `ilm create` without a TTY note after WIZ-1. | Done |
+| WIZ-2 | P2 | Deprecated `index fix` still ran `run_health_fix(interactive=True)` with Rich `Confirm.ask` and no TTY gate, so off-TTY callers could not exit 2 before connecting. | Done |
 
 ---
 

@@ -65,3 +65,12 @@ def test_ingest_pipeline_wizard_non_tty_exits_2() -> None:
     result = CliRunner().invoke(cli, ["ingest", "pipeline", "wizard"])
     assert result.exit_code == 2
     assert "interactive wizard requires a TTY" in result.stderr
+
+
+def test_index_fix_non_tty_exits_2(monkeypatch) -> None:
+    connect = MagicMock()
+    monkeypatch.setattr(ElasticsearchClient, "connect", connect)
+    result = CliRunner().invoke(cli, ["index", "fix"])
+    assert result.exit_code == 2
+    assert "interactive wizard requires a TTY" in result.stderr
+    connect.assert_not_called()

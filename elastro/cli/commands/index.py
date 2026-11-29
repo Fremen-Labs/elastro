@@ -570,14 +570,17 @@ def fix_indices(client: ElasticsearchClient) -> None:
 
     Scans for Yellow and Red indices, analyzes their allocation explain output,
     and interactively suggests and applies resolutions (e.g. adjust replicas or reroute).
+    Requires a TTY. Prefer ``elastro health fix --yes`` off TTY.
 
     Examples:
 
-    Run the diagnostic wizard:
+    Run the diagnostic wizard (TTY):
     ```bash
     elastro index fix
     ```
     """
+    if not stdin_is_tty():
+        usage_error("interactive wizard requires a TTY")
     require_client()
     logger.info("index.fix")
     from rich.console import Console
