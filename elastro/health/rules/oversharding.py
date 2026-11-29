@@ -22,19 +22,33 @@ from elastro.health.shards import (
 
 logger = get_logger(__name__)
 
+_ELASTRO_HEALTH_PREFIX = "elastro-health-"
+
+
+def _skip_overshard_index(index: str) -> bool:
+    """System indices and Elastro's own health/audit indices are expected to be tiny."""
+    name = str(index or "")
+    return name.startswith(".") or name.startswith(_ELASTRO_HEALTH_PREFIX)
+
 
 def analysis_without_system_overshards(analysis: dict) -> dict:
-    """Drop overshard rows for Elasticsearch-managed indices (names starting with '.')."""
+    """Drop overshard rows for ES system indices and Elastro-managed health indices."""
     rows = analysis.get("oversharded")
     if not isinstance(rows, list) or not rows:
         return analysis
     user_rows = [
         row
         for row in rows
-        if isinstance(row, dict) and not str(row.get("index") or "").startswith(".")
+        if isinstance(row, dict)
+        and not _skip_overshard_index(str(row.get("index") or ""))
     ]
     if len(user_rows) == len(rows):
         return analysis
+    logger.debug(
+        "Filtered overshard rows: kept=%s dropped=%s",
+        len(user_rows),
+        len(rows) - len(user_rows),
+    )
     filtered = dict(analysis)
     filtered["oversharded"] = user_rows
     filtered["oversharded_count"] = len(user_rows)
