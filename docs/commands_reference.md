@@ -8,8 +8,10 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Purpose**: Manage local configuration and connection profiles.
 **Why it's important**: Centralizing connection strings, credentials, and API keys ensures you don't accidentally leak secrets or push them to version control. It also enables rapid context-switching between dev, staging, and production environments.
 
-- **`profile`**: Switch or define which configuration profile is actively used by Elastro.
-- **`set`**: Set individual configuration values securely within the active profile.
+- **`init`**: Interactive wizard to create `~/.elastic/config.yaml`.
+- **`list`**: Show the active profile (secrets masked).
+- **`get`**: Read one key (`elastro config get elasticsearch.hosts`).
+- **`set`**: Set a key. Use `--profile NAME` to write a named profile.
 
 ---
 
@@ -31,6 +33,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`get`** / **`exists`**: Query the exact structure, mappings, and existence of a target index.
 - **`update`**: Inject dynamic settings updates into live indices.
 - **`close`** / **`open`**: Freeze indices to save cluster memory footprint, and thaw them later for searching.
+- **`fix`**: Deprecated diagnostic wizard; delegates to `elastro health fix`.
 
 ---
 
@@ -43,7 +46,8 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 - **`index`**: Insert a new specific document or overwrite an existing one.
 - **`get`**: Retrieve a document by its ID to examine its exact structured payload.
 - **`update`**: Perform partial updates to an existing document without full replacement.
-- **`delete`**: Remove an individual document.
+- **`delete`**: Remove an individual document (`--yes` required off TTY; `--dry-run` skips the confirm gate).
+- **`bulk-delete`**: Delete many documents from an ID file (`--yes` required off TTY).
 
 ---
 
@@ -52,8 +56,8 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 **Why it's important**: Data streams are the modern, scalable approach to handling time-series data (like logs and metrics). Elastro abstracts the complexities of backing indices so you can manage the continuous stream elegantly.
 
 - **`create`**: Establish a new datastream (requires a matching index template).
-- **`list`** / **`get`** / **`exists`**: Discover and inspect streaming channels.
-- **`stats`**: Retrieve detailed volumetric and performance statistics about your streams.
+- **`list`** / **`get`**: Discover and inspect streaming channels.
+- **`rollover`**: Roll the write index of a data stream.
 - **`delete`**: Teardown deprecated datastreams.
 
 ---
@@ -110,6 +114,7 @@ The Elastro CLI provides a robust feature set for managing your Elasticsearch cl
 See [Health Commands](./health_commands.md) for full option reference.
 
 - **`assess`**: Run a full health assessment (score 0–100, findings table). Supports `--fix`, `--dry-run`, and `--history` to index reports to `elastro-health-assessments`.
+- **`fix`**: Apply catalog remediations (`--dry-run`, `--yes`, `--force`, `--action`, `--index`).
 - **`score`**: Print the current score quickly, or `--history --last N` to read past assessments from the history index.
 - **`rollback`**: Restore index settings from a saved remediation snapshot (`--id rb-...`, optional `--dry-run`).
 - **`status`**: Cluster/indices/shard health check with optional `--wait` (replaces `utils health`).
@@ -117,6 +122,8 @@ See [Health Commands](./health_commands.md) for full option reference.
 - **`nodes`**: Per-node JVM, disk, and breaker metrics; `--hotspots` for variance detection.
 - **`shards`**: Shard allocation view; `--analyze` for oversharding/undersharding detection.
 - **`hotspots`**: Shortcut for node hotspot variance analysis.
+- **`ilm`**: ILM explain / stuck-step view (`--stuck-only`).
+- **`trends`**: Score history from the assessments index (`--window`, `--finding`).
 - **`lint`**: Best-practice linter for index settings, mapping field counts, and shard layout (`--category settings|mappings|shards`).
 
 ---
@@ -227,4 +234,5 @@ Global `-o json|yaml|table` belongs on the root group: `elastro -o json coverage
 **Why it's important**: Optional ML/RAG workflows. `ml init-job` is TTY-only.
 
 - **`ml init-job`**: Interactive ML job scaffold.
-- **`rag ingest-repo` / `update-file`**: Index a repo or file for RAG.
+- **`rag ingest`**: Index a repository for Graph RAG (`elastro rag ingest /path/to/repo`).
+- **`rag update`**: Re-index a single file into the RAG index.
