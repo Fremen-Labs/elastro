@@ -8,6 +8,7 @@ from rich.prompt import Confirm, IntPrompt, Prompt
 
 from elastro.cli.completion import complete_templates
 from elastro.cli.context import require_client
+from elastro.cli.errors import confirm_or_exit
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
 from elastro.core.logger import get_logger
@@ -104,6 +105,7 @@ def get_template(client: ElasticsearchClient, name: str, type: str) -> None:
     help="Template type",
 )
 @click.option("--force", is_flag=True, help="Force deletion")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -115,6 +117,7 @@ def delete_template(
     name: str,
     type: str,
     force: bool,
+    yes: bool,
     dry_run: bool,
 ) -> None:
     """
@@ -126,33 +129,27 @@ def delete_template(
 
     Delete a template:
     ```bash
-    elastro template delete my-template
+    elastro template delete my-template --yes
     elastro -o json template delete my-template --dry-run
     ```
     """
     require_client()
     logger.info(
-        "template.delete name=%s type=%s force=%s dry_run=%s",
+        "template.delete name=%s type=%s force=%s yes=%s dry_run=%s",
         name,
         type,
         force,
+        yes,
         dry_run,
     )
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_template_delete,
-        should_prompt_for_delete,
-    )
+    from elastro.cli.deletion import emit_delete_preview, preview_template_delete
 
     if dry_run:
         emit_delete_preview(preview_template_delete(client, name, template_type=type))
         return
 
+    confirm_or_exit(f"Delete {type} template '{name}'?", yes=yes or force)
     manager = TemplateManager(client)
-    if should_prompt_for_delete(dry_run=dry_run, force=force) and not click.confirm(
-        f"Delete {type} template '{name}'?"
-    ):
-        return
 
     try:
         if manager.delete(name, template_type=type):

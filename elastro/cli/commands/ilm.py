@@ -260,6 +260,7 @@ def run_ilm_wizard(name: str) -> Optional[Dict[str, Any]]:
 @ilm_group.command("delete", no_args_is_help=True)
 @click.argument("name", type=str, shell_complete=complete_policies)
 @click.option("--force", is_flag=True, help="Force deletion")
+@click.option("--yes", is_flag=True, help="Skip confirmation (required off TTY)")
 @click.option(
     "--dry-run",
     is_flag=True,
@@ -270,6 +271,7 @@ def delete_policy(
     client: ElasticsearchClient,
     name: str,
     force: bool,
+    yes: bool,
     dry_run: bool,
 ) -> None:
     """
@@ -281,27 +283,22 @@ def delete_policy(
 
     Delete a policy:
     ```bash
-    elastro ilm delete my-old-policy
+    elastro ilm delete my-old-policy --yes
     elastro -o json ilm delete my-old-policy --dry-run
     ```
     """
     require_client()
-    logger.info("ilm.delete name=%s force=%s dry_run=%s", name, force, dry_run)
-    from elastro.cli.deletion import (
-        emit_delete_preview,
-        preview_ilm_policy_delete,
-        should_prompt_for_delete,
+    logger.info(
+        "ilm.delete name=%s force=%s yes=%s dry_run=%s", name, force, yes, dry_run
     )
+    from elastro.cli.deletion import emit_delete_preview, preview_ilm_policy_delete
 
     if dry_run:
         emit_delete_preview(preview_ilm_policy_delete(client, name))
         return
 
+    confirm_or_exit(f"Delete policy '{name}'?", yes=yes or force)
     manager = IlmManager(client)
-    if should_prompt_for_delete(dry_run=dry_run, force=force) and not click.confirm(
-        f"Delete policy '{name}'?"
-    ):
-        return
 
     try:
         if manager.delete_policy(name):
