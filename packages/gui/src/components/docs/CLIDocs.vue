@@ -264,8 +264,8 @@ elastro cluster allocation --index my-broken-index
 # View persistent and transient allocation settings
 elastro cluster settings
 
-# Update transient routing logic to 'none' for maintenance
-elastro cluster settings --enable-routing none"
+# Update transient routing logic to 'none' for maintenance (--yes off TTY)
+elastro cluster settings --enable-routing none --yes"
           language="bash"
           :showLineNumbers="true"
           title="Cluster Commands"
@@ -290,7 +290,12 @@ elastro health assess --fail-on fail
 
 # Feature filters (disk does not include TLS findings)
 elastro health assess --feature disk
-elastro health assess --feature apm"
+elastro health assess --feature apm
+
+# Remediation preview and rollback
+elastro -o table health fix --dry-run
+elastro health rollback list
+elastro health rollback apply --id rb-abc123 --dry-run"
           language="bash"
           :showLineNumbers="true"
           title="Health Commands"
@@ -370,7 +375,7 @@ elastro tasks list
 elastro tasks list --action *reindex*
 
 # Forcefully kill an active node task string (Format: Node_ID:Task_ID)
-elastro tasks cancel pT_C3E0hSkmI3Q7Qlw_9Xg:1483"
+elastro tasks cancel pT_C3E0hSkmI3Q7Qlw_9Xg:1483 --yes"
           language="bash"
           :showLineNumbers="true"
           title="Tasks Commands"
