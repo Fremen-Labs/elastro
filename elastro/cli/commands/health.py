@@ -5,6 +5,7 @@ from typing import Callable, Optional, Tuple
 import rich_click as click
 
 from elastro.cli.context import require_client
+from elastro.cli.errors import stdin_is_tty
 from elastro.cli.output import format_output
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
@@ -44,6 +45,11 @@ def fail_on_option(f: Callable) -> Callable:
 
 def _resolve_fail_on(fail_on: str) -> FailOn:
     return FailOn(fail_on.lower())
+
+
+def _fix_interactive(*, yes: bool, dry_run: bool, enabled: bool = True) -> bool:
+    """Prompt only on a TTY when neither --yes nor --dry-run is set."""
+    return enabled and stdin_is_tty() and not yes and not dry_run
 
 
 def _parse_finding_status(value: str) -> FindingStatus:
@@ -319,7 +325,7 @@ def health_assess(
                 target_replicas=target_replicas,
                 session_id=report.session_id,
                 cluster_name=report.cluster_name,
-                interactive=fix and not dry_run and not yes,
+                interactive=_fix_interactive(yes=yes, dry_run=dry_run, enabled=fix),
             )
 
         assess_exit = resolve_exit_code(
@@ -442,11 +448,12 @@ def health_fix(
 
     Shows impact and consequences before destructive changes. Use ``--dry-run``
     to preview, ``--yes`` for automation-friendly CONFIRM actions, and
-    ``--force`` with ``--yes`` for DESTRUCTIVE actions.
+    ``--force`` with ``--yes`` for DESTRUCTIVE actions. Off TTY without
+    ``--yes``, CONFIRM actions are blocked instead of prompting.
 
     Examples:
 
-    Interactive fix workflow:
+    Interactive fix workflow (TTY):
     ```bash
     elastro health fix -o table
     ```
@@ -483,7 +490,7 @@ def health_fix(
             target_replicas=target_replicas,
             session_id=None,
             cluster_name=None,
-            interactive=not (yes or dry_run),
+            interactive=_fix_interactive(yes=yes, dry_run=dry_run),
         )
         exit_code = combine_exit_codes(resolve_fix_exit_code(fix_result))
         if exit_code:
