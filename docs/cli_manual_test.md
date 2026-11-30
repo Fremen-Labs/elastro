@@ -2,7 +2,7 @@
 
 Copy-paste runbook for this MacBook against the shared Lima k3s `elastic-telemetry` cluster (ES 8.19.25). Run the blocks in order. Tick the checkboxes as you go.
 
-Related: `docs/cli_lima_test_backlog.md`, `docs/cli_usage.md`, `docs/health_commands.md`.
+Related: `docs/cli_lima_test_backlog.md`, `docs/cli_live_fire.md`, `docs/cli_usage.md`, `docs/health_commands.md`.
 
 ## Safety
 

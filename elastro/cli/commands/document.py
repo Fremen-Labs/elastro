@@ -438,13 +438,13 @@ def bulk_delete(
     from elastro.cli.deletion import emit_delete_preview, preview_bulk_document_delete
     from elastro.cli.errors import stdin_is_tty, usage_error
 
-    ids = json.load(file)
+    try:
+        ids = json.load(file)
+    except json.JSONDecodeError as exc:
+        usage_error(f"Error: IDs file is not valid JSON ({exc})")
 
     if not isinstance(ids, list):
-        click.echo(
-            "Error: IDs file must contain a JSON array of document IDs", err=True
-        )
-        exit(1)
+        usage_error("Error: IDs file must contain a JSON array of document IDs")
 
     if dry_run:
         emit_delete_preview(preview_bulk_document_delete(client, index, ids))
