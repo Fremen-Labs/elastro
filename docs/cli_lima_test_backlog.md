@@ -10,6 +10,8 @@
 
 Evidence: `/tmp/elastro-lima-matrix/results.jsonl`.
 
+Manual operator runbook: `docs/cli_manual_test.md`. GUI UX uplift backlog: `docs/gui_ux_uplift_backlog.md`.
+
 ---
 
 ## Live results (2026-11-28)
@@ -186,6 +188,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | LIMA-2 | P1 | Document `port-forward` + Lima secret vs laptop `config.yaml`. | Done (`docs/coverage.md`, `docs/cli_usage.md`) |
 | REL-1 | P0 | Publish 1.14.0 to PyPI. | Done (`elastro-client` 1.14.0) |
 | REL-2 | P0 | Publish 1.14.2 to PyPI (loopback TLS skip from #144). | Done (`elastro-client` 1.14.2) |
+| REL-3 | P0 | Publish 1.14.3 to PyPI (ROLL-1 rollback `--yes`, SCRIPT-1 `script create --file`). | Done (`elastro-client` 1.14.3) |
 | CLI-1 | P1 | Connect only in `require_client()`. | Done |
 | CLI-2 | P1 | Skip ES connect for Fleet, templates list, dry-run apply, config. | Done |
 | CLI-3 | P2 | No ASCII header on `--help` or JSON/YAML. | Done |
@@ -244,7 +247,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 ## Live retest checklist (when Lima answers)
 
 ```bash
-elastro --version   # 1.14.2
+elastro --version   # 1.14.3
 elastro -o json health status
 elastro -o table health assess
 elastro health assess --feature disk

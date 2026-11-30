@@ -93,7 +93,7 @@ const scrollToSection = (id: string) => {
       <div class="hero-section">
         <div class="badge">
           <Database class="icon-badge text-accent" />
-          <span>Python API Reference · 1.14.2</span>
+          <span>Python API Reference · 1.14.3</span>
         </div>
         <h1 class="page-title">
           Elastro <span class="gradient-text">Python Client</span>
