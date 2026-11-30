@@ -12,7 +12,12 @@ import rich_click as click
 from rich.console import Console
 
 from elastro.cli.context import require_client
-from elastro.cli.errors import confirm_or_exit, exit_from_exception, usage_error
+from elastro.cli.errors import (
+    confirm_or_exit,
+    exit_from_exception,
+    stdin_is_tty,
+    usage_error,
+)
 from elastro.cli.output import format_output
 from elastro.core.client import ElasticsearchClient
 from elastro.core.logger import get_logger
@@ -125,8 +130,18 @@ def create_script(
     """
     Create or update a stored Painless script.
 
-    You can optionally open your default local editor to compose the script interactively.
+    Off TTY, pass ``--file``. ``--interactive`` opens ``$EDITOR`` and requires a TTY.
+
+    Examples:
+
+    ```bash
+    elastro script create visits-inc --file ./visits.painless
+    ```
     """
+    if not file and not stdin_is_tty():
+        if interactive:
+            usage_error("interactive editor requires a TTY")
+        usage_error("Error: --file is required in non-interactive mode")
     script_source = ""
 
     if file:

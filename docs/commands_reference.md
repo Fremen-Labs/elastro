@@ -190,7 +190,7 @@ Global `-o json|yaml|table` belongs on the root group: `elastro -o json coverage
 **Purpose**: Stored script CRUD and execute.
 **Why it's important**: Shared Painless/Mustache scripts live in the cluster script store.
 
-- **`list`** / **`get`** / **`create`** / **`delete`**: Manage stored scripts (`delete` requires `--yes`).
+- **`list`** / **`get`** / **`create`** / **`delete`**: Manage stored scripts (`create` needs `--file` off TTY; `delete` requires `--yes`).
 - **`execute`**: Run a stored or inline script.
 
 ---
