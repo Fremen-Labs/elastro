@@ -76,7 +76,7 @@ elastro doc bulk-delete windtrap-soak-logs --file ids.json --dry-run </dev/null
 
 So the `--yes` gate works when the file parses. FIRE-1 is an uncaught parse error, not a missing confirm on a well-formed payload.
 
-**Fix in this tree (not yet on PyPI).** `json.load` is wrapped in `usage_error`. Local `.venv/bin/elastro` against Lima: newline IDs → rc 2 `IDs file is not valid JSON`; JSON array without `--yes` → rc 2 `--yes is required`. pipx 1.14.3 still tracebacks until the next release.
+**Fix.** `json.load` is wrapped in `usage_error` (rc 2). Shipped in `elastro-client` **1.14.4**. Local `.venv/bin/elastro` against Lima: newline IDs → rc 2 `IDs file is not valid JSON`; JSON array without `--yes` → rc 2 `--yes is required`.
 
 ## Signed off as designed
 

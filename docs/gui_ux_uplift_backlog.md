@@ -391,7 +391,7 @@ Auth note: production GUI auth is an HttpOnly cookie from `/auth/claim`, with `a
 
 - Landmark: a single `main`.
 - Keyboard-visible tab triggers.
-- Version badge may stay (1.14.3); do not sync the marketing site.
+- Version badge may stay (1.14.4); do not sync the marketing site.
 
 **Risk**
 

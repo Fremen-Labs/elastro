@@ -20,7 +20,7 @@ Manual operator runbook: `docs/cli_manual_test.md`. GUI UX uplift backlog: `docs
 
 | ID | Pri | Item |
 |---|---|---|
-| FIRE-1 | P1 | `doc bulk-delete --file` uncaught `JSONDecodeError` on a non-JSON ID list (traceback rc 1 on 1.14.3). Confirm gate is correct for a JSON array (rc 2 off TTY). **Fixed in tree** (`usage_error` rc 2); not on PyPI until the next release. |
+| FIRE-1 | P1 | **Done in 1.14.4 (#172):** `doc bulk-delete --file` uncaught `JSONDecodeError` on a non-JSON ID list (traceback rc 1 on 1.14.3). Now `usage_error` rc 2. Confirm gate is correct for a JSON array (rc 2 off TTY). |
 | FIRE-2 | P2 | `index close` / `open` / `update` and `datastream create` / `rollover` have no `--yes` gate. Live-fire proved them on scratch only. |
 | FIRE-3 | P3 | Other CLI `json.load` paths traceback on bad JSON (signed off because the harness expected `{1,2}`). |
 
@@ -201,6 +201,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 | REL-1 | P0 | Publish 1.14.0 to PyPI. | Done (`elastro-client` 1.14.0) |
 | REL-2 | P0 | Publish 1.14.2 to PyPI (loopback TLS skip from #144). | Done (`elastro-client` 1.14.2) |
 | REL-3 | P0 | Publish 1.14.3 to PyPI (ROLL-1 rollback `--yes`, SCRIPT-1 `script create --file`). | Done (`elastro-client` 1.14.3) |
+| REL-4 | P0 | Publish 1.14.4 to PyPI (FIRE-1 `doc bulk-delete` JSON `usage_error`). | Done (`elastro-client` 1.14.4) |
 | CLI-1 | P1 | Connect only in `require_client()`. | Done |
 | CLI-2 | P1 | Skip ES connect for Fleet, templates list, dry-run apply, config. | Done |
 | CLI-3 | P2 | No ASCII header on `--help` or JSON/YAML. | Done |
@@ -259,7 +260,7 @@ The 122-command matrix below is historical (2026-11-20). These UX items shipped 
 ## Live retest checklist (when Lima answers)
 
 ```bash
-elastro --version   # 1.14.3
+elastro --version   # 1.14.4
 elastro -o json health status
 elastro -o table health assess
 elastro health assess --feature disk
