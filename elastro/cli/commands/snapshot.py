@@ -343,7 +343,7 @@ def restore_snapshot(
 
     Examples:
 
-    Launch Interactive Restore Wizard:
+    Launch Interactive Restore Wizard (TTY):
     ```bash
     elastro snapshot restore
     ```

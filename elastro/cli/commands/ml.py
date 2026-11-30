@@ -37,10 +37,11 @@ def ml_group() -> None:
 @click.pass_obj
 def init_job(client: ElasticsearchClient) -> None:
     """
-    Interactive wizard to deploy a Machine Learning Anomaly Detection Job.
+    Interactive TTY wizard to deploy a Machine Learning Anomaly Detection Job.
 
     This command guides you through deploying a single-metric ML job
     over an existing Index or Datastream without hand-writing JSON.
+    Off TTY it exits 2.
     """
     if not stdin_is_tty():
         usage_error("interactive wizard requires a TTY")
