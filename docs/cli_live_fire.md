@@ -4,7 +4,7 @@ Adversarial permutation harness against the shared Lima k3s `elastic-telemetry` 
 
 **Goal.** Exercise every Click command plus generated parameter breaks (`--help`, missing required, unknown flag, invalid Choice, non-numeric int). Sign off combinations that behave as designed (including correctly refusing invalid input). Log unexpected exit codes and any combination that mutates `windtrap-soak-*` / `gold-*`.
 
-**Binary.** pipx `elastro-client` 1.14.3 at `~/.local/bin/elastro`. The harness imports the local tree only to walk Click (`from elastro.cli.cli import cli`); it executes the installed binary.
+**Binary.** pipx `elastro-client` 1.14.4 at `~/.local/bin/elastro`. The harness imports the local tree only to walk Click (`from elastro.cli.cli import cli`); it executes the installed binary.
 
 ## Safety
 

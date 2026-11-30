@@ -1,4 +1,4 @@
-# Elastro CLI manual test (1.14.3)
+# Elastro CLI manual test (1.14.4)
 
 Copy-paste runbook for this MacBook against the shared Lima k3s `elastic-telemetry` cluster (ES 8.19.25). Run the blocks in order. Tick the checkboxes as you go.
 
@@ -23,7 +23,7 @@ elastro --version
 python3.13 --version
 ```
 
-Expect `~/.local/bin/elastro` and `elastro-client, version 1.14.3`. Default `python3` on this Mac can be 3.14; the package needs 3.10–3.13.
+Expect `~/.local/bin/elastro` and `elastro-client, version 1.14.4`. Default `python3` on this Mac can be 3.14; the package needs 3.10–3.13.
 
 ## 1. Offline gates (no cluster)
 
