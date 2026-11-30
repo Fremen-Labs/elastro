@@ -148,7 +148,7 @@ if not index_manager.exists("my-index"):
 **Solutions:**
 1. Note the `rollback_id` returned in CLI JSON output or the GUI fix API response.
 2. Preview the restore: `elastro health rollback apply --id <rollback_id> --dry-run`
-3. Apply the rollback: `elastro health rollback apply --id <rollback_id>`
+3. Apply the rollback: `elastro health rollback apply --id <rollback_id> --yes`
 4. If the id was lost, list recent snapshots under `~/.elastic/health-rollbacks/`.
 
 ### Assessment history not appearing

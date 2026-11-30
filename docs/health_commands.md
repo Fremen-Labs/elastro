@@ -194,20 +194,20 @@ Manage remediation rollback snapshots.
 
 ```bash
 elastro health rollback list [--last 20]
-elastro health rollback apply --id ROLLBACK_ID [--dry-run]
+elastro health rollback apply --id ROLLBACK_ID [--dry-run] [--yes]
 ```
 
 | Subcommand | Description |
 |------------|-------------|
 | `list` | Show recent rollback snapshots (`--last` default 20) |
-| `apply` | Restore settings from a snapshot (`--dry-run` to preview) |
+| `apply` | Restore settings from a snapshot (`--dry-run` to preview; `--yes` required off TTY) |
 
 **Examples:**
 
 ```bash
 elastro health rollback list -o table
 elastro health rollback apply --id rb-550e8400-e29b-41d4-a716-446655440000 --dry-run
-elastro health rollback apply --id rb-550e8400-e29b-41d4-a716-446655440000
+elastro health rollback apply --id rb-550e8400-e29b-41d4-a716-446655440000 --yes
 ```
 
 Rollback files are stored locally at `~/.elastic/health-rollbacks/` with `0600` permissions. Each successful remediation that modifies index settings returns a `rollback_id` in CLI JSON output and API fix responses.
@@ -352,7 +352,7 @@ elastro health status --wait green --timeout 120s
 1. Run `elastro health fix` (or `elastro health assess --plan` to preview, `elastro health assess --fix` to fix after assessment).
 2. Before applying, Elastro captures relevant index settings (replicas, routing filters, etc.).
 3. The remediation executes; the result includes a `rollback_id` when a snapshot was saved.
-4. If the fix was incorrect, run `elastro health rollback apply --id <rollback_id>`.
+4. If the fix was incorrect, run `elastro health rollback apply --id <rollback_id> --yes`.
 
 Supported automated actions (via `RemediationCatalog`):
 

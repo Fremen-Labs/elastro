@@ -199,7 +199,7 @@ def _render_single_result(
         if result.rollback_id:
             line += (
                 f"\n    Rollback id: {result.rollback_id} "
-                f"(undo: elastro health rollback apply --id {result.rollback_id})"
+                f"(undo: elastro health rollback apply --id {result.rollback_id} --yes)"
             )
         click.echo(click.style(line, fg="green"))
     elif not result.executed and result.success:
@@ -231,7 +231,7 @@ def _render_legacy_result(
         if result.rollback_id:
             line += (
                 f"\n    Rollback id: {result.rollback_id} "
-                f"(undo: elastro health rollback apply --id {result.rollback_id})"
+                f"(undo: elastro health rollback apply --id {result.rollback_id} --yes)"
             )
         click.echo(click.style(line, fg="green"))
     elif not result.executed and result.success:

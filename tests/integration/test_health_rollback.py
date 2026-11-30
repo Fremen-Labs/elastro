@@ -40,11 +40,69 @@ class TestHealthRollbackCLI:
                 "apply",
                 "--id",
                 "rb-550e8400-e29b-41d4-a716-446655440000",
+                "--yes",
             ],
         )
 
         assert result.exit_code == 0, result.output
         assert "Restored settings" in result.output
+        mock_rollback.assert_called_once()
+
+    @patch("elastro.cli.cli.ElasticsearchClient.connect")
+    @patch("elastro.health.remediation.executor.RemediationExecutor.rollback")
+    def test_rollback_apply_requires_yes_off_tty(
+        self, mock_rollback, mock_connect, runner
+    ):
+        result = runner.invoke(
+            cli,
+            [
+                "-h",
+                "http://localhost:9205",
+                "health",
+                "rollback",
+                "apply",
+                "--id",
+                "rb-550e8400-e29b-41d4-a716-446655440000",
+            ],
+        )
+
+        assert result.exit_code == 2, result.output
+        assert "--yes is required in non-interactive mode" in result.stderr
+        mock_connect.assert_not_called()
+        mock_rollback.assert_not_called()
+
+    @patch("elastro.cli.cli.ElasticsearchClient.connect")
+    @patch("elastro.health.remediation.executor.RemediationExecutor.rollback")
+    def test_rollback_dry_run_skips_yes(self, mock_rollback, mock_connect, runner):
+        from elastro.health.remediation.models import RemediationResult
+
+        mock_connect.return_value = None
+        mock_rollback.return_value = RemediationResult(
+            action_id="rollback",
+            index_name="logs-2024",
+            success=True,
+            executed=False,
+            dry_run=True,
+            message="Would restore settings for 'logs-2024'",
+            rollback_id="rb-550e8400-e29b-41d4-a716-446655440000",
+        )
+
+        result = runner.invoke(
+            cli,
+            [
+                "-h",
+                "http://localhost:9205",
+                "health",
+                "rollback",
+                "apply",
+                "--id",
+                "rb-550e8400-e29b-41d4-a716-446655440000",
+                "--dry-run",
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+        mock_rollback.assert_called_once()
 
 
 @pytest.mark.integration
