@@ -38,7 +38,7 @@ class CatalogEntry:
     planned: Callable[..., str]
     execute: Callable[..., str]
     requires_index: bool = True
-    rollback_command: str = "elastro health rollback apply --id {rollback_id}"
+    rollback_command: str = "elastro health rollback apply --id {rollback_id} --yes"
 
 
 class RemediationCatalog:

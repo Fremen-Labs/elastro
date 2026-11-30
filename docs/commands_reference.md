@@ -116,7 +116,7 @@ See [Health Commands](./health_commands.md) for full option reference.
 - **`fix`**: Apply catalog remediations (`--dry-run`, `--yes`, `--force`, `--action`, `--index`).
 - **`score`**: Print the current score quickly, or `--history --last N` to read past assessments from the history index.
 - **`rollback list`**: Show saved remediation snapshots (`--last`, default 20).
-- **`rollback apply`**: Restore index settings from a snapshot (`--id rb-...`, optional `--dry-run`).
+- **`rollback apply`**: Restore index settings from a snapshot (`--id rb-...`, optional `--dry-run`; `--yes` required off TTY).
 - **`status`**: Cluster/indices/shard health check with optional `--wait` (replaces `utils health`).
 - **`report`**: Formatted `_health_report` passthrough.
 - **`nodes`**: Per-node JVM, disk, and breaker metrics; `--hotspots` for variance detection.

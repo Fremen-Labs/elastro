@@ -364,7 +364,7 @@ When a fix captures settings before applying, the result includes a `rollback_id
 
 ```bash
 elastro health rollback apply --id rb-abc123 --dry-run
-elastro health rollback apply --id rb-abc123
+elastro health rollback apply --id rb-abc123 --yes
 ```
 
 Snapshots are stored under `~/.elastic/health-rollbacks/`.

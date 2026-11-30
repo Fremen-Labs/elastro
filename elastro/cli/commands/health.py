@@ -5,7 +5,7 @@ from typing import Callable, Optional, Tuple
 import rich_click as click
 
 from elastro.cli.context import require_client
-from elastro.cli.errors import stdin_is_tty
+from elastro.cli.errors import confirm_or_exit, stdin_is_tty
 from elastro.cli.output import format_output
 from elastro.core.client import ElasticsearchClient
 from elastro.core.errors import OperationError
@@ -1253,22 +1253,36 @@ def health_rollback_list(ctx: click.Context, last: int) -> None:
     default=False,
     help="Preview restored settings without applying",
 )
+@click.option(
+    "--yes",
+    is_flag=True,
+    default=False,
+    help="Confirm restore in non-interactive mode",
+)
 @click.pass_context
 def health_rollback_apply(
     ctx: click.Context,
     rollback_id: str,
     dry_run: bool,
+    yes: bool,
 ) -> None:
     """
     Restore index settings from a saved remediation rollback snapshot.
+
+    ``--yes`` is required off TTY. ``--dry-run`` skips confirmation.
 
     Examples:
 
     ```bash
     elastro health rollback apply --id rb-abc123 --dry-run
-    elastro health rollback apply --id rb-abc123
+    elastro health rollback apply --id rb-abc123 --yes
     ```
     """
+    if not dry_run:
+        confirm_or_exit(
+            "Restore index settings from this rollback snapshot?",
+            yes=yes,
+        )
     _run_health_rollback(ctx, rollback_id=rollback_id, dry_run=dry_run)
 
 
@@ -1299,7 +1313,7 @@ def _run_health_rollback(
     executor = RemediationExecutor(
         client,
         dry_run=dry_run,
-        interactive=not dry_run,
+        interactive=False,
         audit_logger=audit,
     )
     result = executor.rollback(rollback_id, dry_run=dry_run)
