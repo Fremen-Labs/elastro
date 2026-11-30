@@ -86,6 +86,48 @@ def test_utils_aliases_delete_without_yes_exits_2() -> None:
     cls.return_value.delete.assert_not_called()
 
 
+def test_doc_bulk_delete_without_yes_exits_2(tmp_path) -> None:
+    ids = tmp_path / "ids.json"
+    ids.write_text('["doc-1"]', encoding="utf-8")
+    with patch("elastro.cli.commands.document.DocumentManager") as cls:
+        result = CliRunner().invoke(
+            cli,
+            ["doc", "bulk-delete", "logs", "--file", str(ids)],
+            obj=_client(),
+        )
+    assert result.exit_code == 2
+    assert "--yes is required" in result.stderr
+    cls.assert_not_called()
+
+
+def test_doc_bulk_delete_invalid_json_exits_2(tmp_path) -> None:
+    ids = tmp_path / "ids.txt"
+    ids.write_text("probe-1\n", encoding="utf-8")
+    with patch("elastro.cli.commands.document.DocumentManager") as cls:
+        result = CliRunner().invoke(
+            cli,
+            ["doc", "bulk-delete", "logs", "--file", str(ids)],
+            obj=_client(),
+        )
+    assert result.exit_code == 2, result.output + result.stderr
+    assert "not valid JSON" in result.stderr
+    cls.assert_not_called()
+
+
+def test_doc_bulk_delete_non_list_json_exits_2(tmp_path) -> None:
+    ids = tmp_path / "ids.json"
+    ids.write_text('{"id": "doc-1"}', encoding="utf-8")
+    with patch("elastro.cli.commands.document.DocumentManager") as cls:
+        result = CliRunner().invoke(
+            cli,
+            ["doc", "bulk-delete", "logs", "--file", str(ids)],
+            obj=_client(),
+        )
+    assert result.exit_code == 2, result.output + result.stderr
+    assert "JSON array" in result.stderr
+    cls.assert_not_called()
+
+
 def test_utils_templates_delete_yes_calls_manager() -> None:
     with patch("elastro.cli.commands.utils.TemplateManager") as cls:
         cls.return_value.delete.return_value = {"acknowledged": True}

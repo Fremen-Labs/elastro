@@ -10,7 +10,19 @@
 
 Evidence: `/tmp/elastro-lima-matrix/results.jsonl`.
 
-Manual operator runbook: `docs/cli_manual_test.md`. GUI UX uplift backlog: `docs/gui_ux_uplift_backlog.md`.
+Manual operator runbook: `docs/cli_manual_test.md`. GUI UX uplift backlog: `docs/gui_ux_uplift_backlog.md`. Lima live-fire harness: `docs/cli_live_fire.md`. Live-fire report (1.14.3, 601 cases): `docs/cli_live_fire_report.md`.
+
+---
+
+## Live-fire (2026-11-30, 1.14.3)
+
+601 cases against Lima: **592 PASS, 2 FAIL, 0 DETRIMENTAL, 7 SKIP**. Windtrap soak counts unchanged (1 009 895 / 12 / 14 770 / 123 / 1 152). Dashboard `windtrap-soak-tracking` still loads. Backup: `elastro-backups/windtrap-soak-20261130T003743Z/`.
+
+| ID | Pri | Item |
+|---|---|---|
+| FIRE-1 | P1 | `doc bulk-delete --file` uncaught `JSONDecodeError` on a non-JSON ID list (traceback rc 1 on 1.14.3). Confirm gate is correct for a JSON array (rc 2 off TTY). **Fixed in tree** (`usage_error` rc 2); not on PyPI until the next release. |
+| FIRE-2 | P2 | `index close` / `open` / `update` and `datastream create` / `rollover` have no `--yes` gate. Live-fire proved them on scratch only. |
+| FIRE-3 | P3 | Other CLI `json.load` paths traceback on bad JSON (signed off because the harness expected `{1,2}`). |
 
 ---
 
